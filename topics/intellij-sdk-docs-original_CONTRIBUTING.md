@@ -42,6 +42,7 @@ There is no local command-line build; install the [Writerside](https://plugins.j
 | <path>images/</path>                | Images, one subdirectory per area or page.                                                                                                                    |
 | <path>code_samples/</path>          | Buildable [](code_samples.md). Paths in `{src="..."}` attributes are relative to this directory.                                                              |
 | <path>.github/scripts/</path>       | Scripts generating some of the content.                                                                                                                       |
+| <path>scripts/</path>               | Local tools, for example, <path>check_pages.sh</path> for checking pages before submitting.                                                                   |
 
 ### Generated Content
 
@@ -165,3 +166,12 @@ Check that:
 * Notable changes have an entry in <path>content_updates.md</path>.
 * Changed code samples build, and their `{src="..."}` references resolve.
 * Generated content is not edited.
+* The editor shows no problems in the changed files, including the Writerside inspections.
+  `WrsUnresolvedReferenceInspection` errors for `{src="..."}` paths that contain a `/` are a known issue of the IDE plugin and can be ignored if the file exists in <path>code_samples</path>.
+* `bash scripts/check_pages.sh` reports no problems for the changed pages.
+  Without arguments, it checks the pages changed in the working tree.
+  On Windows, run it in Git Bash or WSL.
+  The script complements the editor checks and does not replace them.
+
+The documentation build on the server runs additional checks.
+Fix the problems it reports as well.

@@ -413,6 +413,7 @@ When targeting Multi-OS ZIP archives instead (`useInstaller = false`), the 1.x `
 
 
 ### How does the plugin behave in Gradle offline mode?
+{#offline-mode}
 
 The plugin fully honors Gradle's [`--offline`](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_execution_options) flag across its custom, out-of-band network paths, including the product releases listing, installer and IDE download URLs, [`"latest"`](tools_intellij_platform_gradle_plugin_dependencies_extension.md#target-versions-latest)/`LATEST-EAP-SNAPSHOT` resolution, JetBrains Marketplace listings, and `maven-metadata.xml` lookups.
 

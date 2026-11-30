@@ -1411,7 +1411,7 @@ Default value
 {#jarSearchableOptions-noSearchableOptionsWarning}
 
 Specifies if a warning is emitted when no searchable options are found.
-The check recognizes both <path>*.searchableOptions.xml</path> and <path>*-searchableOptions.json</path> files in the JAR inputs.
+The check recognizes both `*.searchableOptions.xml` and `*-searchableOptions.json` files in the JAR inputs.
 Can be disabled with [`noSearchableOptionsWarning`](tools_intellij_platform_gradle_plugin_gradle_properties.md#noSearchableOptionsWarning) Gradle property.
 
 {type="narrow"}

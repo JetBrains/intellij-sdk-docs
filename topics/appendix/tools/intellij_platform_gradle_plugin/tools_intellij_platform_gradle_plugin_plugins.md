@@ -56,7 +56,8 @@ The migration guide remains available as historical reference.
 **Plugin ID: `org.jetbrains.intellij.platform`**
 
 This is a top-level plugin that applies all the tooling for plugin development for IntelliJ-based IDEs.
-It should be used only with the root module (for submodules, see [](#module)).
+For a plugin built from multiple modules, apply it to the root project that produces that plugin and use the [](#module) plugin in its submodules.
+If a Gradle build contains sibling projects that each produce an independently packaged plugin, apply this plugin in the root of each plugin project; the guidance is per distributable, not once for the entire build.
 
 <tabs group="languages">
 <tab title="Kotlin" group-key="kotlin">

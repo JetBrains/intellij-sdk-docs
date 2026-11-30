@@ -160,11 +160,11 @@ fun testStubs() {
         branchName = "master",
         repoRelativeUrl = "JetBrains/ij-perf-report-aggregator"
       )
-    )
+    ).withVersion(checkNotNull(System.getProperty("ide.test.version")))
   )
     .apply {
-      val pathToPlugin = System.getProperty("path.to.build.plugin")
-      PluginConfigurator(this).installPluginFromFolder(File(pathToPlugin))
+      val pathToPlugin = checkNotNull(System.getProperty("path.to.build.plugin"))
+      PluginConfigurator(this).installPluginFromPath(Path.of(pathToPlugin))
     }.runIdeWithDriver().useDriverAndCloseIde {
       val storage = utility<PluginStorage>().getPluginStorage()
       val key = storage.getKey()
@@ -180,6 +180,9 @@ fun testStubs() {
     }
 }
 ```
+
+The built-in `testUi` task sets `path.to.build.plugin` to the distribution archive produced by `buildPlugin`.
+`installPluginFromPath(Path)` unpacks that archive; use `installPluginFromDir(Path)` only for an already-unpacked plugin directory.
 
 There are two [`Driver`](%gh-ic%/platform/remote-driver/client/src/com/intellij/driver/client/Driver.kt) extension methods that allow invoking methods: `service()` and `utility()`.
 The first one will return an instance of a service, and the second will return an instance of any class.

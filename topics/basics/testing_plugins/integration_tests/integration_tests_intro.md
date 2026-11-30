@@ -15,16 +15,13 @@ Integration testing framework consists of two main components:
 * **Starter**: Handles IDE configuration, test project setup, IDE startup, and output collection.
 * **Driver**: Provides additional functionality like UI interaction and JMX calls of IDE's API.
 
-The Starter framework exclusively supports JUnit 5, as it leverages JUnit 5's extensions and specialized listeners that aren't available in JUnit 4.
+Write UI tests with JUnit Jupiter on the JUnit Platform. Starter uses JUnit 5 extensions and specialized listeners that aren't available in JUnit 4.
 
 The example uses the current IntelliJ Platform Gradle Plugin; check its [requirements](tools_intellij_platform_gradle_plugin.md#requirements) for supported Gradle and target IDE versions.
 Keep the [automatic target-based toolchain language version](tools_intellij_platform_gradle_plugin_jetbrains_runtime.md#foojay-toolchains-plugin); the JVM used to run Gradle is configured separately.
 
-Since `2.20.0`, the main plugin provides a `testUi` task and source set for Starter tests without this custom registration.
-See [](tools_intellij_platform_gradle_plugin_recipes.md#run-ui-tests-in-ci) for that setup.
-The example below retains a separate `integrationTest` task and source set for projects that need a custom workflow.
-
-To create the `integrationTest` task and source roots and add the dependencies, update <path>build.gradle.kts</path>:
+Since `2.20.0`, the IntelliJ Platform Gradle Plugin provides the `testUi` task and its `src/testUi` source set, with Starter, Driver, and JUnit Platform dependencies configured automatically.
+Add the target IDE dependency to <path>build.gradle.kts</path> and run `./gradlew testUi`:
 
 ```kotlin
 import org.jetbrains.intellij.platform.gradle.*
@@ -34,13 +31,6 @@ plugins {
   id("org.jetbrains.intellij.platform") version "%intellij-platform-gradle-plugin-version%"
 }
 
-sourceSets {
-  create("integrationTest") {
-    compileClasspath += sourceSets.main.get().output
-    runtimeClasspath += sourceSets.main.get().output
-  }
-}
-
 repositories {
   //...
   intellijPlatform {
@@ -48,50 +38,28 @@ repositories {
   }
 }
 
-val integrationTestImplementation by configurations.getting {
-  extendsFrom(configurations.testImplementation.get())
-}
-
 dependencies {
   intellijPlatform {
-    //...
-    intellijIdea("2026.1")
-    testFramework(TestFrameworkType.Starter, configurationName = "integrationTestImplementation")
-  }
-
-  integrationTestImplementation("org.junit.jupiter:junit-jupiter:5.7.1")
-  integrationTestImplementation("org.kodein.di:kodein-di-jvm:7.20.2")
-  integrationTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.1")
-}
-
-val integrationTest by intellijPlatformTesting.testIdeUi.registering {
-  task {
-    val integrationTestSourceSet = sourceSets.getByName("integrationTest")
-    testClassesDirs = integrationTestSourceSet.output.classesDirs
-    classpath = integrationTestSourceSet.runtimeClasspath
-    useJUnitPlatform()
+    intellijIdea("2026.2.5")
   }
 }
 ```
 
-The following dependencies are required:
+The built-in task supplies the test framework dependencies and points Starter at the plugin distribution produced by `buildPlugin`.
+It is not attached to `test`, `check`, or `build`, so invoke `testUi` explicitly.
+If the Starter dependency graph includes JUnit Vintage, add its JUnit 4 API to the UI test runtime; tests can still use JUnit Jupiter:
 
-* `testFramework(TestFrameworkType.Starter)` will add all required dependencies for writing integration tests - Starter and Driver frameworks.
-* `org.kodein.di:kodein-di-jvm` is a dependency injection framework used by Starter for configuration.
-* `org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm` is required for Starter framework which is implemented using Kotlin coroutines.
-* `intellijIdea(...)` selects the IDE version for which the plugin is compiled.
+```kotlin
+dependencies {
+  testUiRuntimeOnly("junit:junit:4.13.2")
+}
+```
 
-This configuration does the following:
+For a separate UI test suite, register another task with `intellijPlatformTesting.testIdeUi`; a task named `extraUi` uses `src/extraUi`, not `src/testUi`:
 
-* Imports test implementation dependencies to `integrationTest` implementation dependencies
-* Defines new test source roots in <path>src/integrationTest</path>
-* Creates a new task `integrationTest`
-* Makes the test task depend on `prepareSandbox`, ensuring the plugin is built before tests run.
-* To test a plugin, the Starter framework needs to know where to find the plugin distribution for installation in the IDE.
-The `path.to.build.plugin` system property points to the plugin distribution file.
-* Enables JUnit Platform for test execution.
-
-For more details about configuring integration tests, please refer to [Gradle docs](https://docs.gradle.org/current/userguide/java_testing.html#sec:configuring_java_integration_tests).
+```kotlin
+val extraUi by intellijPlatformTesting.testIdeUi.registering
+```
 
 > Note: Driver and UI components are in the experimental state and subject to API changes.
 >
@@ -105,15 +73,20 @@ Now that the configuration is complete, it's time to write the first integration
 * Wait for all background processes to complete.
 * Perform a shutdown.
 
-Create a new Kotlin file in `src/integrationTest/kotlin` with the following code:
+Create a new Kotlin file in `src/testUi/kotlin` with the following code:
 
 ```kotlin
+import com.intellij.driver.sdk.waitForIndicators
 import com.intellij.ide.starter.driver.engine.runIdeWithDriver
-import com.intellij.ide.starter.ide.IdeProductProvider
+import com.intellij.ide.starter.models.IdeInfo
 import com.intellij.ide.starter.models.TestCase
+import com.intellij.ide.starter.plugins.PluginConfigurator
 import com.intellij.ide.starter.project.NoProject
 import com.intellij.ide.starter.runner.Starter
+import com.intellij.tools.ide.starter.product.idea.ultimate.IdeaUltimate
 import org.junit.jupiter.api.Test
+import java.nio.file.Path
+import kotlin.time.Duration.Companion.minutes
 
 class PluginTest {
   @Test
@@ -121,10 +94,12 @@ class PluginTest {
     Starter.newContext(
       testName = "testExample",
       TestCase(IdeInfo.IdeaUltimate, projectInfo = NoProject)
+        .withVersion(checkNotNull(System.getProperty("ide.test.version")))
     ).apply {
-      val pathToPlugin = System.getProperty("path.to.build.plugin")
-      PluginConfigurator(this).installPluginFromDir(Path.of(pathToPlugin))
+      val pathToPlugin = checkNotNull(System.getProperty("path.to.build.plugin"))
+      PluginConfigurator(this).installPluginFromPath(Path.of(pathToPlugin))
     }.runIdeWithDriver().useDriverAndCloseIde {
+      waitForIndicators(5.minutes)
     }
   }
 }
@@ -149,6 +124,8 @@ Starter.newContext(
 <tab title="Pre-262">
 
 ```kotlin
+import com.intellij.ide.starter.ide.IdeProductProvider
+
 Starter.newContext(
   testName = "testExample",
   TestCase(IdeProductProvider.IU, projectInfo = NoProject))
@@ -168,15 +145,16 @@ The Context object stores IDE runtime configuration:
 * Project configuration (using `NoProject` for this example).
 * Custom VM options, paths, and SDK settings.
 
-By default, the IDE version provided by the sandbox is used for tests.
-A different version can be specified with:
+The `testUi` task sets `ide.test.version` to the target IDE version unless you set that property yourself.
+Starter does not read the property automatically; pass it to `withVersion()` to select the version for the IDE it starts:
 
 <tabs>
 
 <tab title="262+">
 
 ```kotlin
-TestCase(IdeInfo.IdeaUltimate, projectInfo = NoProject).withVersion("2024.3")
+TestCase(IdeInfo.IdeaUltimate, projectInfo = NoProject)
+  .withVersion(checkNotNull(System.getProperty("ide.test.version")))
 ```
 
 </tab>
@@ -184,6 +162,8 @@ TestCase(IdeInfo.IdeaUltimate, projectInfo = NoProject).withVersion("2024.3")
 <tab title="Pre-262">
 
 ```kotlin
+import com.intellij.ide.starter.ide.IdeProductProvider
+
 TestCase(IdeProductProvider.IU, projectInfo = NoProject).withVersion("2024.3")
 ```
 
@@ -198,12 +178,13 @@ The test case starts the IDE without any project, so the welcome screen will be 
 
 ```kotlin
 .apply {
-  val pathToPlugin = System.getProperty("path.to.build.plugin")
-  PluginConfigurator(this).installPluginFromFolder(File(pathToPlugin))
+  val pathToPlugin = checkNotNull(System.getProperty("path.to.build.plugin"))
+  PluginConfigurator(this).installPluginFromPath(java.nio.file.Path.of(pathToPlugin))
 }
 ```
 
-This step configures the installation of the plugin being developed, using the plugin distribution path defined in the Gradle configuration with the `path.to.build.plugin` system property.
+The built-in `testUi` task sets `path.to.build.plugin` to the plugin distribution archive produced by `buildPlugin`.
+`installPluginFromPath(Path)` unpacks that archive into the test IDE; use `installPluginFromDir(Path)` only when you already have an unpacked plugin directory.
 
 > [`PluginConfigurator`](%gh-ic%/tools/intellij.tools.ide.starter/src/com/intellij/ide/starter/plugins/PluginConfigurator.kt) can install plugins from local paths or Marketplace.
 >
@@ -322,10 +303,10 @@ fun simpleTest() {
         branchName = "master",
         repoRelativeUrl = "JetBrains/ij-perf-report-aggregator"
       )
-    )
+    ).withVersion(checkNotNull(System.getProperty("ide.test.version")))
   ).apply {
-    val pathToPlugin = System.getProperty("path.to.build.plugin")
-    PluginConfigurator(this).installPluginFromDir(Path.of(pathToPlugin))
+    val pathToPlugin = checkNotNull(System.getProperty("path.to.build.plugin"))
+    PluginConfigurator(this).installPluginFromPath(Path.of(pathToPlugin))
   }.runIdeWithDriver().useDriverAndCloseIde {
     waitForIndicators(5.minutes)
   }
@@ -392,15 +373,17 @@ import com.intellij.ide.starter.ci.CIServer
 import com.intellij.ide.starter.ci.NoCIServer
 import com.intellij.ide.starter.di.di
 import com.intellij.ide.starter.driver.engine.runIdeWithDriver
-import com.intellij.ide.starter.ide.IdeProductProvider
+import com.intellij.ide.starter.models.IdeInfo
 import com.intellij.ide.starter.models.TestCase
+import com.intellij.ide.starter.plugins.PluginConfigurator
 import com.intellij.ide.starter.project.GitHubProject
-import com.intellij.ide.starter.project.NoProject
 import com.intellij.ide.starter.runner.Starter
+import com.intellij.tools.ide.starter.product.idea.ultimate.IdeaUltimate
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
 import org.kodein.di.DI
 import org.kodein.di.bindSingleton
+import java.nio.file.Path
 import kotlin.time.Duration.Companion.minutes
 
 class PluginTest {
@@ -423,7 +406,7 @@ class PluginTest {
   }
   @Test
   fun simpleTest() {
-    val result = Starter.newContext(
+    Starter.newContext(
       "testExample",
       TestCase(
         IdeInfo.IdeaUltimate,
@@ -431,8 +414,11 @@ class PluginTest {
           branchName = "master",
           repoRelativeUrl = "JetBrains/ij-perf-report-aggregator"
         )
-      )
-    ).runIdeWithDriver().useDriverAndCloseIde {
+      ).withVersion(checkNotNull(System.getProperty("ide.test.version")))
+    ).apply {
+      val pathToPlugin = checkNotNull(System.getProperty("path.to.build.plugin"))
+      PluginConfigurator(this).installPluginFromPath(Path.of(pathToPlugin))
+    }.runIdeWithDriver().useDriverAndCloseIde {
       waitForIndicators(5.minutes)
     }
   }

@@ -132,8 +132,9 @@ There are two common needs here:
    However, testing the plugin as a whole requires placing test classes into the root plugin module.
    This is necessary for the correct classpath assembly, which will include the <path>plugin.xml</path> file and properly register all plugin extensions from all content modules.
 
-2. Plugin UI in Split Mode can be tested by the integrated UI test framework (see [Integration Tests: UI Testing](integration_tests_ui.md#interaction-with-components)).
-   For example, see [PluginTest](https://github.com/JetBrains/intellij-ide-starter/blob/master/intellij.tools.ide.starter.examples.plugins/src/integrationTest/kotlin/PluginTest.kt).
+2. Plugin UI in Split Mode can be tested by a Starter/Driver UI test.
+   See the [plugin UI test example](../../testing_plugins/integration_tests/integration_tests_ui.md#plugin-ui-test-example) for a test that installs the built plugin and checks its UI, and the [parameterized Starter example](https://github.com/JetBrains/ide-starter-examples/blob/main/intellij.tools.ide.starter.examples.plugins/src/integrationTest/kotlin/PluginTest.kt#L73-L104) for running a test in both monolithic and Split Mode.
+   The Starter example sets `ConfigurationStorage.splitMode(...)` before creating its context; this is separate from the Gradle sandbox settings described in [Configuring a Plugin for Split Mode](configuring_split_mode.md#custom-run-and-test-tasks).
 
 ## Debugging the IDE in Split Mode
 

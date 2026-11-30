@@ -14,7 +14,8 @@ When writing tests, you can choose between a standard base class that performs t
 
 <snippet id="testFrameworkDependencies">
 
-> All required [test-framework dependencies](tools_intellij_platform_gradle_plugin_dependencies_extension.md#testing) must be declared explicitly.
+> For platform fixture tests using the IntelliJ Platform Gradle Plugin, declare all required [test-framework dependencies](tools_intellij_platform_gradle_plugin_dependencies_extension.md#testing) explicitly.
+> This does not apply to Starter/Driver UI tests in the built-in `testUi` source set, whose test-framework dependencies are configured automatically.
 >
 {title="Configuring Test Frameworks (2024.2+)"}
 

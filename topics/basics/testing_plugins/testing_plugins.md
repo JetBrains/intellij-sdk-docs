@@ -30,6 +30,7 @@ See also [](testing_faq.md#how-to-replace-a-componentservice-in-tests) and [](te
 <video src="https://www.youtube.com/watch?v=UJexzfG01Qo"/>
 
 Check out the [](integration_tests_intro.md) tutorial that guides through setup process and writing the first test.
+For a complete plugin UI test that installs the built distribution and verifies a tool-window interaction, see the [plugin UI test example](integration_tests/integration_tests_ui.md#plugin-ui-test-example).
 
 ## Topics
 

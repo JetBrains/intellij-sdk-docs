@@ -127,5 +127,6 @@ When opened, this tool window is similar to the following screen:
 ## Testing
 
 One of the testing approaches for tool windows is implementing [UI integration tests](integration_tests_ui.md).
+For an end-to-end example that installs a plugin, activates its tool window, and checks its UI, see the [plugin UI test example](../basics/testing_plugins/integration_tests/integration_tests_ui.md#plugin-ui-test-example).
 
 To get a tool window in UI tests, use [`IdeaFrameUI.toolWindow()`](%gh-ic%/platform/remote-driver/test-sdk/src/com/intellij/driver/sdk/ui/components/common/IdeaFrameUiExt.kt).

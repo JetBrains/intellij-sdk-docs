@@ -297,6 +297,9 @@ intellijPlatformTesting.runIde {
 | `localPlugin(path)`            | Adds a dependency on a local IntelliJ Platform plugin. Accepts path or a dependency on another module.                                       |
 | `robotServerPlugin(version)`   | Adds a Robot Server Plugin dependency. Accepts a string or provider; defaults to the latest version.                                          |
 
+For a non-default Marketplace channel, include `@` in the channel: `plugin("pluginId", "1.0", "@eap")` or `plugin("pluginId:1.0@eap")`.
+In the three-argument overload, a bare `"eap"` is interpreted as a Maven group, not as the Marketplace channel.
+
 `plugins()`, `compatiblePlugins()`, `bundledPlugins()`, `bundledModules()`, and `disablePlugins()` accept vararg strings, a `List<String>`, or a `Provider<List<String>>`.
 The singular `compatiblePlugin()`, `bundledPlugin()`, `bundledModule()`, and `disablePlugin()` methods also accept `Provider<String>` arguments.
 `localPlugin()` accepts a `String`, `File`, `Directory`, a provider of a local path, or a `ProjectDependency`.

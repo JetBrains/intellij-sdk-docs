@@ -169,7 +169,9 @@ If the opened compiled class has no sources available locally, the _Plugin DevKi
 
 {#configuration.repositories}
 
-All IntelliJ Platform SDK artifacts are available via IntelliJ Maven repositories (see [](intellij_artifacts.md)), which exist in three variants:
+IntelliJ Maven repositories (see [](intellij_artifacts.md)) provide Maven distributions for products that publish them.
+Available distributions vary by product and format; see the [`IntelliJPlatformType` product table](tools_intellij_platform_gradle_plugin_types.md#IntelliJPlatformType) for Maven and installer coordinates.
+IntelliJ Maven repositories are available in three variants:
 
 - releases
 - snapshots

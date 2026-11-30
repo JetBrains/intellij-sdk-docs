@@ -335,6 +335,8 @@ The `DirectoryProperty` for cached layout-index snapshots shared with dependency
 Writes sorted, distinct, tab-separated product code, version, and channel values, one release per line.
 It includes all product types and channels from the minimum supported platform build, rather than using the current plugin's compatibility bounds or selecting only the latest releases.
 This ungrouped, untracked utility only rewrites changed content.
+In development builds after `2.20.1`, remote release listings used as inputs are reused for up to six hours; `--refresh-dependencies` revalidates them sooner.
+This freshness window applies to remote release-listing inputs, not to task execution or every release lookup.
 
 ### `outputFile`
 {#dumpProductsReleases-outputFile}

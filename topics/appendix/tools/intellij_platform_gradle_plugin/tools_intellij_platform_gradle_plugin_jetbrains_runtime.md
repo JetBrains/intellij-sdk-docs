@@ -244,11 +244,9 @@ plugins {
 </tabs>
 
 
-Please note that the latest available JetBrains Runtime release is always resolved, which may lead to unexpected behaviors.
+The runtime resolver does not necessarily select the latest available JetBrains Runtime. It checks, in order, an explicit runtime dependency, the runtime bundled with the target IDE, a matching JVM toolchain, and finally the JVM running Gradle.
 
 ## Project SDK
 
-When building or running a project directly from the IDE, it is possible to specify JetBrains Runtime in Project Settings as a Project SDK.
-
-Provided JBR will be eventually resolved and passed to Gradle tasks for running.
-However, this setting is ignored when running a project directly from the command line or CI.
+The Project SDK is not a direct override for the runtime used by IDE tasks. If Gradle runs on the Project SDK, that JVM is considered only as the final fallback after the runtime dependency, bundled runtime, and matching toolchain.
+Command-line and CI builds use the JVM running Gradle and do not receive the IDE's Project SDK setting.

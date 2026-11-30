@@ -415,16 +415,14 @@ When targeting Multi-OS ZIP archives instead (`useInstaller = false`), the 1.x `
 ### How does the plugin behave in Gradle offline mode?
 {#offline-mode}
 
-The plugin fully honors Gradle's [`--offline`](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_execution_options) flag across its custom, out-of-band network paths, including the product releases listing, installer and IDE download URLs, [`"latest"`](tools_intellij_platform_gradle_plugin_dependencies_extension.md#target-versions-latest)/`LATEST-EAP-SNAPSHOT` resolution, JetBrains Marketplace listings, and `maven-metadata.xml` lookups.
+Gradle's [`--offline`](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_execution_options) mode lets Gradle resolve only artifacts already in its cache; an uncached Gradle-managed dependency fails to resolve.
+It is not a blanket guarantee that every custom network path in the plugin avoids the network or fails on a cache miss.
 
-When the build runs offline, the plugin reuses already-cached artifacts instead of reaching the network.
-If the required data isn't cached yet, it fails fast with a message naming the missing artifact instead of hanging or throwing an opaque network error:
+For example, `compatiblePlugin()` and `compatiblePlugins()` query the JetBrains Marketplace API without checking Gradle's offline flag.
+An uncached `intellijPlatformDiscover --kind=releases` can also produce a partial report rather than fail the build.
 
-```text
-No cached version of <artifact> available for offline mode. Run the build once without the `--offline` flag to populate the cache, then retry.
-```
-
-Run the build once without `--offline` to populate the caches, then subsequent offline builds reuse them.
+For offline CI, pin the IntelliJ Platform Gradle Plugin version and populate the required Gradle and dependency caches before running offline.
+Verify that any custom network-backed operation has the data it needs; do not assume every plugin cache miss fails fast or avoids network access.
 
 
 ### The currently selected Java Runtime is not JetBrains Runtime (JBR)

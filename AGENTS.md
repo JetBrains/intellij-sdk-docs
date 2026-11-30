@@ -19,38 +19,21 @@ Do not duplicate these rules here; when a rule changes, update the page above.
 ## Agent-Specific Notes
 
 - The pages above are Writerside sources: `%\gh-ic%` in them is an escaped `%gh-ic%`, and `<include>` tags render snippets from `topics/_shared/snippets.topic`.
-- There is no local build. Use the self-checks below before finishing.
+- There is no local build. Run all checks below before finishing.
 - Many older pages do not follow the style guide, for example, "your" in prose, "we" that does not mean JetBrains, or "you can use X" instead of "use X".
   Do not copy these patterns from neighboring pages.
-- Verify that `%gh-ic%` links point to files that exist at `%ijPlatformReleaseTag%`:
 
-  ```bash
-  TAG=$(sed -nE 's/.*name="ijPlatformReleaseTag" value="([^"]+)".*/\1/p' v.list)
-  curl -s -o /dev/null -w '%{http_code}\n' -I \
-    "https://raw.githubusercontent.com/JetBrains/intellij-community/$TAG/<path/in/repo>"   # expect 200
-  ```
+## Checks
 
-## Self-Checks
+No single check is sufficient. Before finishing, do all of the following for the changed pages:
 
-Run from the repository root for each new or changed page (`P=...`):
+1. Run `bash scripts/check_pages.sh` from the repository root.
+   Without arguments, it checks the pages changed or added in the working tree; pass page paths to check other pages.
+   It checks structural facts only: the copyright notice, title, and `<link-summary>`, registration in `ijs.tree`, and that linked pages, labels, code sample files, and `%gh-ic%` link targets exist.
+2. Check the problems that the IDE reports in the editor for each changed file, including the Writerside inspections, which also cover section anchors, `%var%` names, includes, and markup.
+   If IDE tools are available (for example, `get_file_problems` or `lint_files`), use them and fix all problems caused by the change.
+   Ignore `WrsUnresolvedReferenceInspection` errors for `{src="..."}` paths that contain a `/`: the IDE plugin does not resolve such paths against the `code_samples` snippets folder, while the documentation build does, and the script verifies that these files exist.
+   If no IDE tools are available, tell the user that the editor checks were not run.
+3. Review the changed text against `sdk_style.md`.
 
-```bash
-P=topics/path/to/page.md
-head -1 "$P" | grep -q '^<!-- Copyright 2000-20[0-9][0-9] JetBrains' || echo "BAD copyright line"
-grep -q '^# ' "$P" || echo "MISSING H1 title"
-grep -q '<link-summary>' "$P" || echo "MISSING <link-summary>"
-grep -q "topic=\"$(basename "$P")\"" ijs.tree || echo "NOT in ijs.tree"
-awk '/^[[:space:]]*```/{f=!f; next} !f' "$P" | sed -E 's#https?://[^ )]+##g' | grep -nwiE "your|yours|yourself|let's"
-grep -nE 'TODO|^#+ (Introduction|Overview)$' "$P"
-awk '/^[[:space:]]*```/{ if(!f && $0 ~ /^[[:space:]]*```[[:space:]]*$/) print NR": code fence without language"; f=!f }' "$P"
-grep -oE '\]\([A-Za-z0-9_.-]+\.(md|topic)' "$P" | sed 's/^](//' | sort -u | while read -r t; do
-  [ -n "$(find topics reference_guide -name "$t" -print -quit)" ] || echo "BROKEN link target: $t"; done
-grep -oE '(primary|secondary)-label ref="[^"]+"' "$P" | sed -E 's/.*ref="([^"]+)"/\1/' | sort -u | while read -r l; do
-  grep -q "id=\"$l\"" labels.list || echo "UNKNOWN label: $l"; done
-grep -oE '\{src="[^"]+"' "$P" | sed -E 's/\{src="//; s/"$//' | while read -r s; do
-  [ -f "code_samples/$s" ] || echo "MISSING sample file: code_samples/$s"; done
-grep -n 'github.com/JetBrains/intellij-community/' "$P"
-```
-
-No output means the checks passed. They do not validate section anchors, `%var%` names, or includes; those are checked by the Writerside build and IDE plugin.
-Additionally, review every remaining "you" and "we" in prose (`grep -nwiE "you|we|we're|we've|we'll|our|ours|us" "$P"`) and keep it only where the voice rules in `sdk_style.md` allow it.
+The documentation build on the server runs additional checks. Problems it reports must be fixed too.

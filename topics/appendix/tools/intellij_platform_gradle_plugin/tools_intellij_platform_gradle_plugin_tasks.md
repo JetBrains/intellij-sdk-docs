@@ -266,7 +266,8 @@ Type
 </tldr>
 
 Writes the selected IDE's bundled modules as sorted, distinct, tab-separated ID/name pairs, one per line.
-This ungrouped Plugin DevKit utility always runs and only rewrites the output when its content changes.
+In `2.20.1`, this ungrouped Plugin DevKit utility always runs and only rewrites the output when its content changes.
+In development builds after `2.20.1`, the task is cacheable and can be `UP-TO-DATE` when the IDE layout fingerprint and output are unchanged.
 It uses the same cached IDE layout index as [`printBundledModules`](#printBundledModules).
 
 ### `outputFile`
@@ -299,7 +300,8 @@ The `DirectoryProperty` for cached layout-index snapshots, conventionally shared
 </tldr>
 
 Writes sorted, distinct, tab-separated plugin ID/name pairs, one per line, using the same index as [`printBundledPlugins`](#printBundledPlugins).
-Like `dumpBundledModules`, this utility is ungrouped, always runs, and only rewrites changed content.
+In `2.20.1`, this ungrouped utility always runs and only rewrites changed content.
+In development builds after `2.20.1`, it is cacheable and can be `UP-TO-DATE` when the IDE layout fingerprint and output are unchanged.
 
 ### `outputFile`
 {#dumpBundledPlugins-outputFile}

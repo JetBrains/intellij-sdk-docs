@@ -85,7 +85,7 @@ Have the CI job verify that the expected `<testcase>` appears in <path>build/tes
 For an example, the [plugin template's UI job](https://github.com/JetBrains/intellij-platform-plugin-template/blob/c282411421f8645577a9250b4b798a0faaa45c12/.github/workflows/build.yml#L144-L166) checks the test results and retains artifacts even when the test fails.
 The plugin UI test example captures screenshots itself; upload <path>build/reports/ui-test-screenshots/</path> (or the directory configured by `ui.test.screenshots.path`) in an unconditional artifact step so screenshots are retained on failure.
 Starter's IDE logs are separate from Gradle's test reports.
-For example, the plugin template workflow collects <path>out/ide-tests/tests/\*\*/log/</path>, <path>out/ide-tests/tests/**/logs/</path>, and <path>out/artifacts/</path>; retain the equivalent paths used by your Starter configuration.
+For example, the plugin template workflow collects <path>out/ide-tests/tests/\*\*/log/</path>, <path>out/ide-tests/tests/\*\*/logs/</path>, and <path>out/artifacts/</path>; retain the equivalent paths used by your Starter configuration.
 Keep the usual `check` and `verifyPlugin` jobs separate from this IDE-based execution.
 The verifier's [automatic IDE selection](tools_intellij_platform_gradle_plugin_extension.md#intellijPlatform-pluginVerification-ides) remains useful for tracking recommended targets, but the selected matrix can change as the release catalog changes.
 

@@ -27,7 +27,7 @@ This page lists a number of common questions/issues and techniques useful for te
 
 ### UI
 
-See the [plugin UI test example](integration_tests/integration_tests_ui.md#plugin-ui-test-example) for an end-to-end UI integration test that installs and exercises a plugin.
+See the [plugin UI test example](integration_tests_ui.md#plugin-ui-test-example) for an end-to-end UI integration test that installs and exercises a plugin.
 
 - [`ProjectViewTestUtil`](%gh-ic%/platform/testFramework/src/com/intellij/testFramework/ProjectViewTestUtil.java)
 - [`TestLookupElementPresentation`](%gh-ic%/platform/testFramework/src/com/intellij/testFramework/fixtures/TestLookupElementPresentation.java)

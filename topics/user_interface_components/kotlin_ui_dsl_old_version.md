@@ -11,7 +11,7 @@
 
 </tldr>
 
-> When targeting IntelliJ Platform 2021.3 and later, only use [Kotlin UI DSL Version 2](kotlin_ui_dsl_version_2.md) (currently called just _Kotlin UI DSL_).
+> When targeting IntelliJ Platform 2021.3 and later, only use [Kotlin UI DSL Version 2](kotlin_ui_dsl.md) (currently called just _Kotlin UI DSL_).
 >
 > **Usage of the version documented on this page is an error since 2025.1.**
 >
@@ -322,7 +322,7 @@ Sample usages in IntelliJ Platform IDEs:
 | <ui-path>Settings &#124; Tools &#124; Diff & Merge</ui-path>                                                                  | [`DiffSettingsConfigurable`](%gh-ic%/platform/diff-impl/src/com/intellij/diff/settings/DiffSettingsConfigurable.kt)              |
 | <ui-path>Settings &#124; Editor &#124; General &#124; Editor Tabs</ui-path>                                                   | [`EditorTabsConfigurable`](%gh-ic%/platform/platform-impl/src/com/intellij/application/options/editor/EditorTabsConfigurable.kt) |
 
-<include from="kotlin_ui_dsl_version_2.md" element-id="ui_inspector_added_at"></include>
+<include from="kotlin_ui_dsl.md" element-id="ui_inspector_added_at"></include>
 
 ## FAQ
 
@@ -332,14 +332,14 @@ Set `CCFlags.growX` and `CCFlags.pushX` for some component in the second cell.
 
 ## Comparison with Kotlin UI DSL Version 2
 
-> [_Kotlin UI DSL_](kotlin_ui_dsl_version_2.md) was formerly known as _Kotlin UI DSL **Version 2**_.
+> [_Kotlin UI DSL_](kotlin_ui_dsl.md) was formerly known as _Kotlin UI DSL **Version 2**_.
 >
 > _Kotlin UI DSL **Version 1**_ was deprecated starting from 2021.3, and its API was gradually reduced.
 > Since 2025.1 its usage is considered an error.
 >
 > For simplicity, _Kotlin UI DSL **Version 2**_ is now just _Kotlin UI DSL_.
 
-The [new Kotlin UI DSL](kotlin_ui_dsl_version_2.md) fixes some crucial problems from version 1.
+The [new Kotlin UI DSL](kotlin_ui_dsl.md) fixes some crucial problems from version 1.
 See [](#migration-to-version-2) on how to port existing UI DSL code from version 1 to the new version.
 
 The following significant changes were made:
@@ -355,7 +355,7 @@ The following significant changes were made:
 - MIG layout is fully removed from the new UI DSL and replaced by `GridLayout`.
   Because MIG layout is an external library, it's hard to fix bugs there (e.g., there are layout problems when components become invisible) and extend its functionality.
   Fixed focus ring cropping problems: when components are placed near the panel border focus ring could be cropped if panel insets do not specify enough space.
-- Implemented [Placeholder](kotlin_ui_dsl_version_2.md#placeholder) that allows replacing components at runtime after content is shown.
+- Implemented [Placeholder](kotlin_ui_dsl.md#placeholder) that allows replacing components at runtime after content is shown.
 
 ### Migration to Version 2
 

@@ -56,7 +56,7 @@ With practice, it becomes easier to recognize many idioms in the IntelliJ Platfo
 
 ### UI Forms in Kotlin
 
-The IntelliJ Platform provides a [type-safe DSL](kotlin_ui_dsl_version_2.md) to build UI forms declaratively.
+The IntelliJ Platform provides a [type-safe DSL](kotlin_ui_dsl.md) to build UI forms declaratively.
 
 > Using _UI Designer_ plugin with Kotlin is [not supported](https://youtrack.jetbrains.com/issue/KTIJ-791).
 >

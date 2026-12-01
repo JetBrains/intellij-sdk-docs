@@ -45,7 +45,7 @@ Optionally:
 
 #### Dialog Content
 
-Use [Kotlin UI DSL](kotlin_ui_dsl_version_2.md) to provide the dialog's contents (see [samples](#kotlin)).
+Use [Kotlin UI DSL](kotlin_ui_dsl.md) to provide the dialog's contents (see [samples](#kotlin)).
 Alternatively or when using Java, `DialogWrapper` can be used together with [GUI Designer forms](https://www.jetbrains.com/help/idea/gui-designer-basics.html).
 In this case, bind a GUI Designer form to the class extending `DialogWrapper`, bind the top-level panel of the form to a field, and return that field from the `createCenterPanel()` method.
 
@@ -127,7 +127,7 @@ testButton.addActionListener(actionEvent -> {
 
 ### Kotlin
 
-Dialogs using [Kotlin UI DSL](kotlin_ui_dsl_version_2.md):
+Dialogs using [Kotlin UI DSL](kotlin_ui_dsl.md):
 
 - [`AddActionDialog`](%gh-ic%/platform/platform-impl/src/com/intellij/ide/ui/customization/AddActionDialog.kt)
 - [`InvalidateCachesDialog`](%gh-ic%/platform/platform-impl/src/com/intellij/ide/actions/InvalidateCachesDialog.kt)

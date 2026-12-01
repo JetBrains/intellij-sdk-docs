@@ -104,7 +104,7 @@ Minor Changes and Additions
 - [Extending existing themes](themes_customize.md#extending-themes).
 - Clarify [reacting to closing non-modal dialogs](dialog_wrapper.md#displaying-the-dialog).
 - Add an [inspection code sample for Qodana](https://github.com/JetBrains/intellij-sdk-docs/tree/main/code_samples/code_inspection_qodana).
-- Hide the [Kotlin UI DSL Version 1 section](kotlin_ui_dsl_old_version.md) and make [Version 2](kotlin_ui_dsl_version_2.md) the default version in content.
+- Hide the [Kotlin UI DSL Version 1 section](kotlin_ui_dsl_old_version.md) and make [Version 2](kotlin_ui_dsl.md) the default version in content.
 - Add a link to the [](threading_model.md#investigating-ui-freezes) blog post.
 
 ### September
@@ -364,7 +364,7 @@ Intention Preview
 
 Minor Changes and Additions
 :
-- Add information for new [](kotlin_ui_dsl_version_2.md#cell-align) methods in Kotlin UI DSL Version 2.
+- Add information for new [](kotlin_ui_dsl.md#cell-align) methods in Kotlin UI DSL Version 2.
 
 ### November
 {#november-22}

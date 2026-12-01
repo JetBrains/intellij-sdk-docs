@@ -1,9 +1,9 @@
 <!-- Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license. -->
 
-# Kotlin UI DSL Version 1
-<primary-label ref="Deprecated"/>
+# Removed Old Version of Kotlin UI DSL
+<primary-label ref="Obsolete"/>
 
-<link-summary>Kotlin DSL for creating UI forms with input components bound to state object.</link-summary>
+<link-summary>The removed old version of Kotlin UI DSL and migrating its usages to the current Kotlin UI DSL.</link-summary>
 
 <tldr>
 
@@ -11,13 +11,12 @@
 
 </tldr>
 
-> When targeting IntelliJ Platform 2021.3 and later, only use [Kotlin UI DSL Version 2](kotlin_ui_dsl.md) (currently called just _Kotlin UI DSL_).
+> The old version of Kotlin UI DSL documented on this page was deprecated in 2021.3, and its usage has been an error since 2025.1.
+> It was removed from the IntelliJ Platform in 2026.3.
 >
-> **Usage of the version documented on this page is an error since 2025.1.**
+> Use [](kotlin_ui_dsl.md) instead, see [](#migration).
 >
-> Please note [breaking changes](api_changes_list.md) can occur for this API between major releases.
->
-{style="warning" title="Kotlin UI SDL Version 1 vs 2"}
+{style="warning" title="Removed API"}
 
 Kotlin UI DSL allows creating UI forms with input components bound to state objects.
 The forms are built by using a declarative Kotlin syntax.
@@ -29,7 +28,7 @@ For this purpose, use [custom Swing components](user_interface_components.md) fr
 This document covers the Kotlin UI DSL in IntelliJ Platform 2019.2.
  A lot of the features described in this document are not available for plugins targeting earlier versions.
 
-The _Kotlin UI DSL Version 1_ functions are located in the [`com.intellij.ui.layout`](%gh-ic%/platform/platform-impl/src/com/intellij/ui/layout) package.
+The old Kotlin UI DSL functions were located in the `com.intellij.ui.layout` package.
 
 ## Layout Structure
 
@@ -330,22 +329,15 @@ Sample usages in IntelliJ Platform IDEs:
 
 Set `CCFlags.growX` and `CCFlags.pushX` for some component in the second cell.
 
-## Comparison with Kotlin UI DSL Version 2
+## Comparison with Current Kotlin UI DSL
 
-> [_Kotlin UI DSL_](kotlin_ui_dsl.md) was formerly known as _Kotlin UI DSL **Version 2**_.
->
-> _Kotlin UI DSL **Version 1**_ was deprecated starting from 2021.3, and its API was gradually reduced.
-> Since 2025.1 its usage is considered an error.
->
-> For simplicity, _Kotlin UI DSL **Version 2**_ is now just _Kotlin UI DSL_.
-
-The [new Kotlin UI DSL](kotlin_ui_dsl.md) fixes some crucial problems from version 1.
-See [](#migration-to-version-2) on how to port existing UI DSL code from version 1 to the new version.
+The [current Kotlin UI DSL](kotlin_ui_dsl.md) fixes some crucial problems of the old version.
+See [](#migration) on how to port existing UI DSL code from the old version to the current one.
 
 The following significant changes were made:
 
 - Reduced API, which allows conceiving API easier and faster.
-  Example: there were five overloaded methods `Cell.checkBox()` in version 1, now only one method remains.
+  Example: there were five overloaded methods `Cell.checkBox()` in the old version, now only one method remains.
   Functionality for binding properties is extracted into `Cell<T>.bindSelected()` methods.
 - UI DSL became stricter, so the available API in every context is much smaller.
   Example: code like `row { row {` is forbidden now.
@@ -357,24 +349,24 @@ The following significant changes were made:
   Fixed focus ring cropping problems: when components are placed near the panel border focus ring could be cropped if panel insets do not specify enough space.
 - Implemented [Placeholder](kotlin_ui_dsl.md#placeholder) that allows replacing components at runtime after content is shown.
 
-### Migration to Version 2
+### Migration
 
-The new API is very similar to the old one and covers almost all functionality now, so moving to the new version can be done quickly.
+The current API is very similar to the old one and covers almost all of its functionality, so moving to the current version can be done quickly.
 
-Version 1 is placed in `com.intellij.ui.layout` package.
+The old version was located in the `com.intellij.ui.layout` package.
 
-Version 2 is placed in `com.intellij.ui.dsl.builder` package.
+The current version is located in the `com.intellij.ui.dsl.builder` package.
 
 <procedure title="Migration Steps">
 
 1. Having a screenshot or live version of the initial components layout can help
 2. Remove imports of old UI DSL starting with `com.intellij.ui.layout`
-3. Go to the place where the panel is created and import the new UI DSL `com.intellij.ui.dsl.builder` suggested by IntelliJ IDEA
+3. Go to the place where the panel is created and import the current UI DSL `com.intellij.ui.dsl.builder` suggested by IntelliJ IDEA
 4. Update non-compilable code, according to the following table.
 
 </procedure>
 
-| Version 1                                         | Version 2                                                             |
+| Old Kotlin UI DSL                                 | Kotlin UI DSL                                                         |
 |---------------------------------------------------|-----------------------------------------------------------------------|
 | `row { row {`                                     | `indent { row {`                                                      |
 | `row { cell(isFullWidth = true)`                  | `row {`                                                               |
@@ -391,11 +383,11 @@ Version 2 is placed in `com.intellij.ui.dsl.builder` package.
 | `scrollableTextArea(bindOptions, rows, columns)`  | `textArea().bindText(bindOptions).rows(rows).columns(columns)`        |
 | `intTextField(bindOptions, columns, range, step)` | `intTextField(range, step).bindIntText(bindOptions).columns(columns)` |
 | `textFieldWithBrowseButton(bindOptions, …)`       | `textFieldWithBrowseButton(…).bindText(bindOptions)`                  |
-| `.growPolicy(GrowPolicy.COLUMNS_SHORT)`           | `.columns(SHORT_TEXT)`                                                |
+| `.growPolicy(GrowPolicy.SHORT_TEXT)`              | `.columns(COLUMNS_SHORT)`                                             |
 | `.growPolicy(GrowPolicy.MEDIUM_TEXT)`             | `.columns(COLUMNS_MEDIUM)`                                            |
 | `label(…, bold = true)`                           | `label(…).bold()`                                                     |
 | `withLeftGap()`                                   | For previous left cell use `Cell.gap(SMALL)`                          |
-| `withLeftGap(gapLeft)`                            | Please do not use custom gaps if possible                             |
+| `withLeftGap(gapLeft)`                            | Do not use custom gaps if possible                                    |
 | `withLargeLeftGap()`                              | Not needed, this gap is set by default                                |
 | `withValidationOnInput`                           | `validationOnInput`                                                   |
 | `withValidationOnApply`                           | `validationOnApply`                                                   |

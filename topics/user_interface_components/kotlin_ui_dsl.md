@@ -20,6 +20,9 @@ For this purpose, use [custom Swing components](user_interface_components.md) fr
 
 The _Kotlin UI DSL_ functions are located in the [`com.intellij.ui.dsl.builder`](%gh-ic%/platform/platform-api/src/com/intellij/ui/dsl/builder) package.
 
+> To migrate code from the old version located in the `com.intellij.ui.layout` package, see the [migration guide](kotlin_ui_dsl_old_version.md#migration).
+>
+
 ## UI DSL Examples
 
 It is highly recommended to take a look at the UI DSL demo available via <ui-path>Tools | Internal Actions | UI | Kotlin UI DSL | UI DSL Showcase</ui-path>.

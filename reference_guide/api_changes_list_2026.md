@@ -158,43 +158,43 @@ The Okio library (`intellij.libraries.squareup.okio.jvm`) stays bundled.
 
 Kotlin UI DSL Version 1 (the `com.intellij.ui.layout` DSL entry points) has been completely removed.
 Any access to the removed classes will lead to compilation or runtime errors.
-The migration should be done according to the [Kotlin UI DSL Version 2 migration guide](kotlin_ui_dsl.md#migration-to-version-2).
+The migration should be done according to the [Kotlin UI DSL Version 2 migration guide](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.BaseBuilder` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.CCFlags` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.Cell` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.CellBuilder` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.CellMarker` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.LCFlags` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.LayoutBuilder` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.LayoutBuilderImpl` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.LayoutImplKt` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.LayoutKt` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.Row` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 `com.intellij.ui.layout.RowBuilder` class removed
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 ### Java Plugin 2026.3
 

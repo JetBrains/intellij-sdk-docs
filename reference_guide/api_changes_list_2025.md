@@ -283,7 +283,7 @@ Class `com.intellij.psi.xml.XmlElementType` no longer extends `com.intellij.psi.
 : Use property from resource bundle `messages.XmlParserBundle`
 
 Kotlin UI DSL Version 1 must not be used from 2025.1
-: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl.md#migration-to-version-2).
+: [Migrate to Kotlin UI DSL Version 2](kotlin_ui_dsl_old_version.md#migration-to-version-2).
 
 ### Database Plugin 2025.1
 

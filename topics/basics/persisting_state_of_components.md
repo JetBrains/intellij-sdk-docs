@@ -41,7 +41,7 @@ If an extension needs to have a persistent state, define a separate service resp
 
 The recommended approach to implementing a persistent state component in Kotlin is to extend one of the base classes:
 1. [`SimplePersistentStateComponent`](#SimplePersistentStateComponent)
-2. [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent) (available and recommended since 2022.2)
+2. [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent) (available and recommended since 2022.3)
 
 Both classes implement [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java) and track modifications count internally (in most cases; see details below).
 The `getStateModificationCount()` method helps avoid calling `PersistentStateComponent.getState()` to check whether the state is changed and must be saved.
@@ -69,7 +69,7 @@ class MySettings : SimplePersistentStateComponent<MySettings.State>(State()) {
 </chapter>
 
 <chapter title="SerializablePersistentStateComponent" id="SerializablePersistentStateComponent">
-<primary-label ref="2022.2"/>
+<primary-label ref="2022.3"/>
 
 [`SerializablePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SerializablePersistentStateComponent.kt) is parameterized with an immutable state data class.
 
@@ -81,6 +81,8 @@ The copy-on-write approach allows for full internal modification tracking.
 Example:
 
 ```kotlin
+import com.intellij.util.xmlb.annotations.Property
+
 @Service
 @State(...)
 class MySettings : SerializablePersistentStateComponent<MySettings.State>(State()) {
@@ -94,7 +96,7 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
     }
 
   data class State (
-    @JvmField val stringValue: String = "default value"
+    @Property val stringValue: String = "default value"
   )
 }
 ```

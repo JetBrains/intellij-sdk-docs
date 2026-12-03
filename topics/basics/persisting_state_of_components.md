@@ -81,6 +81,8 @@ The copy-on-write approach allows for full internal modification tracking.
 Example:
 
 ```kotlin
+import com.intellij.util.xmlb.annotations.Property
+
 @Service
 @State(...)
 class MySettings : SerializablePersistentStateComponent<MySettings.State>(State()) {
@@ -94,7 +96,7 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
     }
 
   data class State (
-    @JvmField val stringValue: String = "default value"
+    @Property val stringValue: String = "default value"
   )
 }
 ```

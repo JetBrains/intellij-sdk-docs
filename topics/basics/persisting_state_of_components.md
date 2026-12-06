@@ -43,7 +43,7 @@ To use it:
 ### Implementing a Persistent State Component
 {#implementing-the-persistentstatecomponent-interface}
 
-A state class holds the values that a service persists, such as user settings.
+A **state class** holds the values that a service persists, such as user settings.
 See [](#implementing-the-state-class) for serialization rules and supported types.
 
 <tabs group="languages">

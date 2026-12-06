@@ -84,7 +84,8 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
 </tab>
 <tab title="Java" group-key="java">
 
-The recommended approach in Java is to implement `PersistentStateComponent` with a separate state class.
+The state class can either be a separate class or the class implementing `PersistentStateComponent`.
+Prefer a separate state class.
 
 <chapter title="Persistent Component with Separate State Class">
 

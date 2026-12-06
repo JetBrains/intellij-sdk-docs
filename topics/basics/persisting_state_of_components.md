@@ -156,15 +156,6 @@ class MySettings implements PersistentStateComponent<MySettings> {
 
 By default, the Platform XML Serializer serializes public fields, [annotated](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations) private fields (see also [Customizing the XML format of persisted values](#customizing-the-xml-format-of-persisted-values)), and bean properties.
 
-To exclude a public field or bean property from default serialization, annotate the field or getter with [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java).
-
-For default XML serialization, the state class must be constructible without arguments, and its default values define the state used when no state has been persisted.
-Java provides a no-argument constructor automatically if no other constructors are declared.
-For the Kotlin example, the compiler generates a no-argument constructor because all constructor properties have defaults.
-
-The state class should implement `equals()`.
-If it does not, the platform compares state objects field by field.
-
 The following types of values can be persisted:
 
 - numbers (both primitive types, such as `int`, and boxed types, such as `Integer`)
@@ -175,6 +166,15 @@ The following types of values can be persisted:
 - enums
 
 For other types, use a custom converter as shown in [](#persisting-values-with-a-custom-converter).
+
+To exclude a public field or bean property from default serialization, annotate the field or getter with [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java).
+
+For default XML serialization, the state class must be constructible without arguments, and its default values define the state used when no state has been persisted.
+Java provides a no-argument constructor automatically if no other constructors are declared.
+For the Kotlin example, the compiler generates a no-argument constructor because all constructor properties have defaults.
+
+The state class should implement `equals()`.
+If it does not, the platform compares state objects field by field.
 
 ### Defining the Storage Location
 

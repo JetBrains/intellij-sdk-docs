@@ -40,25 +40,21 @@ To use it:
 >
 {style="note"}
 
-### Implementing the `PersistentStateComponent` Interface
+### Implementing a Persistent State Component
+{#implementing-the-persistentstatecomponent-interface}
+
+A state class holds the values that a service persists, such as user settings.
+See [](#implementing-the-state-class) for serialization rules and supported types.
 
 <tabs group="languages">
 <tab title="Kotlin" group-key="kotlin">
 
 <chapter title="SerializablePersistentStateComponent" id="SerializablePersistentStateComponent">
 
-The recommended approach to implementing a persistent state component in Kotlin is to extend [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent).
+The recommended approach in Kotlin is to extend [`SerializablePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SerializablePersistentStateComponent.kt) with an immutable `State` data class whose properties have default values.
 
-`SerializablePersistentStateComponent` implements [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java) and tracks modifications internally.
-The `getStateModificationCount()` method helps avoid calling `PersistentStateComponent.getState()` to check whether the state is changed and must be saved.
-
-
-[`SerializablePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SerializablePersistentStateComponent.kt) is parameterized with an immutable state data class.
-
-State properties are exposed for reading and modification via persistent state component class' properties.
-The state properties are modified by copying the state and overwriting a modified value within `SerializablePersistentStateComponent.updateState()`, which ensures atomic modification and thread safety.
-
-The copy-on-write approach allows for full internal modification tracking.
+Expose state values through properties on the component.
+Read each value from `state` in the getter, and use `updateState()` with `copy()` in the setter to replace the state atomically.
 
 Example:
 
@@ -81,18 +77,21 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
 }
 ```
 
+`SerializablePersistentStateComponent` tracks state changes automatically.
+
 </chapter>
 
 </tab>
 <tab title="Java" group-key="java">
 
-The implementation of `PersistentStateComponent` must be parameterized with the type of state class.
-The state class can either be a separate class or the class implementing `PersistentStateComponent`.
+The recommended approach in Java is to implement `PersistentStateComponent` with a separate state class.
 
 <chapter title="Persistent Component with Separate State Class">
 
-In this case, the state class instance is typically stored as a field in the `PersistentStateComponent` implementation.
-When the state is loaded from the storage, it is assigned to the state field (see `loadState()`):
+The state class must have a no-argument constructor.
+Initialize its fields with default values, which define the component's default state when nothing has been persisted.
+
+`getState()` returns the current state object for serialization, and `loadState()` replaces it with the state loaded from storage.
 
 ```java
 @Service
@@ -100,7 +99,7 @@ When the state is loaded from the storage, it is assigned to the state field (se
 class MySettings implements PersistentStateComponent<MySettings.State> {
 
   static class State {
-    public String value;
+    public String stringValue = "default value";
   }
 
   private State myState = new State();
@@ -117,20 +116,19 @@ class MySettings implements PersistentStateComponent<MySettings.State> {
 }
 ```
 
-Using a separate state class is the recommended approach.
-
 </chapter>
 
 <chapter title="Persistent Component Being a State Class">
 
-In this case, `getState()` returns the component itself, and `loadState()` copies properties of the state loaded from storage to the component instance:
+Alternatively, the component itself can be the state class.
+In this case, `getState()` returns the component, and `loadState()` copies the loaded state to it.
 
 ```java
 @Service
 @State(...)
 class MySettings implements PersistentStateComponent<MySettings> {
 
-  public String stateValue;
+  public String stringValue = "default value";
 
   @Override
   public MySettings getState() {
@@ -151,14 +149,16 @@ class MySettings implements PersistentStateComponent<MySettings> {
 
 ### Implementing the State Class
 
-The implementation of `PersistentStateComponent` works by serializing public fields, [annotated](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations) private fields (see also [Customizing the XML format of persisted values](#customizing-the-xml-format-of-persisted-values)), and bean properties into an XML format.
+By default, the XML serializer serializes public fields, [annotated](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations) private fields (see also [Customizing the XML format of persisted values](#customizing-the-xml-format-of-persisted-values)), and bean properties.
 
-To exclude a public field or bean property from serialization, annotate the field or getter with [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java).
+To exclude a public field or bean property from default serialization, annotate the field or getter with [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java).
 
-Note that the state class must have a default constructor.
-It should return the component's default state: the one used if there is nothing persisted in the XML files yet.
+For default XML serialization, the state class must be constructible without arguments, and its default values define the state used when no state has been persisted.
+Java provides a no-argument constructor automatically if no other constructors are declared.
+For the Kotlin example, the compiler generates a no-argument constructor because all constructor properties have defaults.
 
-State class should have an `equals()` method, but state objects are compared by fields if it is not implemented.
+The state class should implement `equals()`.
+If it does not, the platform compares state objects field by field.
 
 The following types of values can be persisted:
 
@@ -311,7 +311,8 @@ The `PersistentStateComponent.loadState()` method is called in two cases:
 
 In the latter case, the component is responsible for updating the UI and other related components according to the changed state.
 
-The `PersistentStateComponent.getState()` method is called every time the settings are saved (for example, on frame deactivation or when closing the IDE).
+During save processing, `PersistentStateComponent.getState()` retrieves the state to persist.
+If the component implements [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java), the Platform can use `getStateModificationCount()` to detect changes and skip calling `getState()` when the state has not changed.
 If the state returned from `getState()` is equal to the default state (obtained by creating the state class with a default constructor), nothing is persisted in the XML.
 Otherwise, the returned state is serialized in XML and stored.
 

@@ -149,7 +149,7 @@ class MySettings implements PersistentStateComponent<MySettings> {
 
 ### Implementing the State Class
 
-By default, the XML serializer serializes public fields, [annotated](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations) private fields (see also [Customizing the XML format of persisted values](#customizing-the-xml-format-of-persisted-values)), and bean properties.
+By default, the Platform XML Serializer serializes public fields, [annotated](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations) private fields (see also [Customizing the XML format of persisted values](#customizing-the-xml-format-of-persisted-values)), and bean properties.
 
 To exclude a public field or bean property from default serialization, annotate the field or getter with [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java).
 

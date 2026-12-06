@@ -45,34 +45,10 @@ To use it:
 <tabs group="languages">
 <tab title="Kotlin" group-key="kotlin">
 
-The recommended approach to implementing a persistent state component in Kotlin is to extend one of the base classes:
-1. [`SimplePersistentStateComponent`](#SimplePersistentStateComponent)
-2. [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent) (available and recommended since 2022.2)
+The recommended approach to implementing a persistent state component in Kotlin is to extend [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent) (available since 2022.2).
 
-Both classes implement [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java) and track modifications count internally (in most cases; see details below).
+`SerializablePersistentStateComponent` implements [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java) and tracks modifications internally.
 The `getStateModificationCount()` method helps avoid calling `PersistentStateComponent.getState()` to check whether the state is changed and must be saved.
-
-<chapter title="SimplePersistentStateComponent" id="SimplePersistentStateComponent">
-
-[`SimplePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SimplePersistentStateComponent.kt) is parameterized by a subclass of [`BaseState`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/BaseState.kt).
-`BaseState` provides a set of handy [property delegates](https://kotlinlang.org/docs/delegated-properties.html), which make it easy to create properties with default values.
-
-Delegates track simple property modifications internally.
-Note that incremental collection modification (adding, removing, or modifying collection objects) may require manual `BaseState.incrementModificationCount()` invocation (see its Javadoc for details).
-
-Example:
-
-```kotlin
-@Service
-@State(...)
-class MySettings : SimplePersistentStateComponent<MySettings.State>(State()) {
-  class State : BaseState() {
-    var value by string("default value")
-  }
-}
-```
-
-</chapter>
 
 <chapter title="SerializablePersistentStateComponent" id="SerializablePersistentStateComponent">
 <primary-label ref="2022.2"/>
@@ -672,6 +648,30 @@ Use `isValueSet()` only when a saved value must be distinguished from an absent 
 The underlying storage mechanism is an internal implementation detail.
 
 Project-level values are stored in the project’s `.idea/workspace.xml` file, while application-level values are stored in the IDE [configuration directory](https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html#config-directory).
+
+## Legacy Kotlin API (`SimplePersistentStateComponent`) {id="SimplePersistentStateComponent" collapsible="true"}
+
+> In plugins targeting 2022.3 and newer, prefer [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent).
+>
+{style="note"}
+
+[`SimplePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SimplePersistentStateComponent.kt) is parameterized by a subclass of [`BaseState`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/BaseState.kt).
+`BaseState` provides a set of handy [property delegates](https://kotlinlang.org/docs/delegated-properties.html), which make it easy to create properties with default values.
+
+Delegates track simple property modifications internally.
+Note that incremental collection modification (adding, removing, or modifying collection objects) may require manual `BaseState.incrementModificationCount()` invocation (see its Javadoc for details).
+
+Example:
+
+```kotlin
+@Service
+@State(...)
+class MySettings : SimplePersistentStateComponent<MySettings.State>(State()) {
+  class State : BaseState() {
+    var value by string("default value")
+  }
+}
+```
 
 ## Legacy API (`JDOMExternalizable`) {collapsible="true"}
 

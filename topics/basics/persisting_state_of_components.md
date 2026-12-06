@@ -45,13 +45,13 @@ To use it:
 <tabs group="languages">
 <tab title="Kotlin" group-key="kotlin">
 
-The recommended approach to implementing a persistent state component in Kotlin is to extend [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent) (available since 2022.2).
+<chapter title="SerializablePersistentStateComponent" id="SerializablePersistentStateComponent">
+
+The recommended approach to implementing a persistent state component in Kotlin is to extend [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent).
 
 `SerializablePersistentStateComponent` implements [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java) and tracks modifications internally.
 The `getStateModificationCount()` method helps avoid calling `PersistentStateComponent.getState()` to check whether the state is changed and must be saved.
 
-<chapter title="SerializablePersistentStateComponent" id="SerializablePersistentStateComponent">
-<primary-label ref="2022.2"/>
 
 [`SerializablePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SerializablePersistentStateComponent.kt) is parameterized with an immutable state data class.
 

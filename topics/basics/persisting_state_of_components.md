@@ -51,7 +51,7 @@ See [](#implementing-the-state-class) for serialization rules and supported type
 
 <chapter title="SerializablePersistentStateComponent" id="SerializablePersistentStateComponent">
 
-The recommended approach in Kotlin is to extend [`SerializablePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SerializablePersistentStateComponent.kt) with an immutable `State` data class whose properties have default values.
+Extend [`SerializablePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SerializablePersistentStateComponent.kt) with an immutable state class represented as a Kotlin `data class` whose properties have default values.
 
 Expose state values through properties on the component.
 Read each value from `state` in the getter, and use `updateState()` with `copy()` in the setter to replace the state atomically.
@@ -94,7 +94,7 @@ Prefer a separate state class.
 <chapter title="Persistent Component with Separate State Class">
 
 The state class must have a no-argument constructor.
-Initialize its fields with default values, which define the component's default state when nothing has been persisted.
+Initialize its public fields with default values, which define the component's default state when nothing has been persisted.
 
 `getState()` returns the current state object for serialization, and `loadState()` replaces it with the state loaded from storage.
 
@@ -104,7 +104,7 @@ Initialize its fields with default values, which define the component's default 
 class MySettings implements PersistentStateComponent<MySettings.State> {
 
   static class State {
-    public String stringValue;
+    public String stringValue = "default value";
   }
 
   private State myState = new State();
@@ -133,7 +133,7 @@ In this case, `getState()` returns the component, and `loadState()` copies the l
 @State(...)
 class MySettings implements PersistentStateComponent<MySettings> {
 
-  public String stringValue;
+  public String stringValue = "default value";
 
   @Override
   public MySettings getState() {

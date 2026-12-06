@@ -187,40 +187,7 @@ The following types of values can be persisted:
 - maps
 - enums
 
-For other types, extend [`Converter`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/api.kt).
-See the example below.
-
-#### Converter Example
-{collapsible="true"}
-
-```java
-class LocalDateTimeConverter extends Converter<LocalDateTime> {
-  public LocalDateTime fromString(@NotNull String value) {
-    long epochMilli = Long.parseLong(value);
-    ZoneId zoneId = ZoneId.systemDefault();
-    return Instant.ofEpochMilli(epochMilli)
-        .atZone(zoneId)
-        .toLocalDateTime();
-  }
-
-  public String toString(LocalDateTime value) {
-    ZoneId zoneId = ZoneId.systemDefault();
-    long toEpochMilli = value.atZone(zoneId)
-        .toInstant()
-        .toEpochMilli();
-    return Long.toString(toEpochMilli);
-  }
-}
-```
-
-Define the converter above in [`@OptionTag`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/OptionTag.java) or [`@Attribute`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Attribute.java):
-
-```java
-class State {
-  @OptionTag(converter = LocalDateTimeConverter.class)
-  public LocalDateTime dateTime;
-}
-```
+For other types, use a custom converter as shown in [](#persisting-values-with-a-custom-converter).
 
 ### Defining the Storage Location
 
@@ -275,6 +242,80 @@ This is not recommended and should be avoided whenever possible.
 To disable the expansion of path macros ([`PathMacro`](%gh-ic%/platform/macro/src/com/intellij/ide/macro/PathMacro.java)) in stored values,
 implement [`PathMacroFilter`](%gh-ic%/jps/model-serialization/src/com/intellij/openapi/application/PathMacroFilter.java)
 and register in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.pathMacroFilter"/></include>.
+
+#### Persisting Values with a Custom Converter
+
+Extend [`Converter`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/api.kt) to convert a custom state value to a string when saving it to XML and back to its original type when loading it.
+This example stores a `LocalDateTime` as a string containing the number of milliseconds since the Unix epoch.
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+class LocalDateTimeConverter : Converter<LocalDateTime>() {
+  override fun fromString(value: String): LocalDateTime {
+    val instant = Instant.ofEpochMilli(value.toLong())
+    return LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
+  }
+
+  override fun toString(value: LocalDateTime): String {
+    val instant = value.atZone(ZoneId.systemDefault()).toInstant()
+    return instant.toEpochMilli().toString()
+  }
+}
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+```java
+class LocalDateTimeConverter extends Converter<LocalDateTime> {
+  public LocalDateTime fromString(@NotNull String value) {
+    long epochMilli = Long.parseLong(value);
+    ZoneId zoneId = ZoneId.systemDefault();
+    return Instant.ofEpochMilli(epochMilli)
+        .atZone(zoneId)
+        .toLocalDateTime();
+  }
+
+  public String toString(LocalDateTime value) {
+    ZoneId zoneId = ZoneId.systemDefault();
+    long toEpochMilli = value.atZone(zoneId)
+        .toInstant()
+        .toEpochMilli();
+    return Long.toString(toEpochMilli);
+  }
+}
+```
+
+</tab>
+</tabs>
+
+Specify the converter in [`@OptionTag`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/OptionTag.java)
+or [`@Attribute`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Attribute.java):
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+data class State(
+  @OptionTag(converter = LocalDateTimeConverter::class)
+  var dateTime: LocalDateTime? = null,
+)
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+```java
+class State {
+  @OptionTag(converter = LocalDateTimeConverter.class)
+  public LocalDateTime dateTime;
+}
+```
+
+</tab>
+</tabs>
 
 ### Migrating Persisted Values
 

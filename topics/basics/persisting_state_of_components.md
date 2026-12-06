@@ -77,7 +77,11 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
 }
 ```
 
-`SerializablePersistentStateComponent` tracks state changes automatically.
+> `SerializablePersistentStateComponent` implements [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java) and tracks modifications internally.
+> Copy-on-write updates with `updateState()` ensure atomic modifications and thread safety, and allow the component to track changes.
+> During save processing, the Platform can use `getStateModificationCount()` to detect changes and skip calling `getState()` when the state has not changed.
+>
+{style="note"}
 
 </chapter>
 

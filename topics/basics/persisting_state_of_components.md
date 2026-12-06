@@ -72,7 +72,7 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
     }
 
   data class State (
-    @JvmField val stringValue: String = "default value"
+    @Property val stringValue: String = "default value"
   )
 }
 ```

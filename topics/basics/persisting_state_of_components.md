@@ -253,11 +253,6 @@ See [](roaming_settings.md#roaming-types) for details.
 
 ### Customizing the XML Format of Persisted Values
 
-> Consider using annotation parameters only to achieve backward compatibility.
-> Otherwise, feel free to file issues about specific serialization cosmetics.
->
-{style="note"}
-
 To use the default bean serialization but customize the storage format in XML (for example, for compatibility with previous versions of a plugin or externally defined XML formats), use the
 [`@Tag`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Tag.java),
 [`@Attribute`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Attribute.java),

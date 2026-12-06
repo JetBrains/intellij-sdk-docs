@@ -99,7 +99,7 @@ Initialize its fields with default values, which define the component's default 
 class MySettings implements PersistentStateComponent<MySettings.State> {
 
   static class State {
-    public String stringValue = "default value";
+    public String stringValue;
   }
 
   private State myState = new State();
@@ -128,7 +128,7 @@ In this case, `getState()` returns the component, and `loadState()` copies the l
 @State(...)
 class MySettings implements PersistentStateComponent<MySettings> {
 
-  public String stringValue = "default value";
+  public String stringValue;
 
   @Override
   public MySettings getState() {

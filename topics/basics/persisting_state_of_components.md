@@ -27,12 +27,18 @@ The API allows for persisting simple key-value entries and complex state classes
 [`PersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponent.java) allows for persisting state classes and gives the most flexibility for defining the values to be persisted, their format, and storage location.
 
 To use it:
-- mark a [service](plugin_services.md) (project or application-level service for storing project or application data, respectively) as implementing `PersistentStateComponent`
-- define the state class
-- specify the [storage location](#defining-the-storage-location) using [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java)
 
-Note that instances of extensions can't persist their state by implementing `PersistentStateComponent`.
-If an extension needs to have a persistent state, define a separate service responsible for managing that state.
+1. Create a class that inherits from one of the [`PersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponent.java) implementations.
+2. Declare it either as a [light service](plugin_services.md#light-services) with an annotation
+   or as a [service registered in the plugin configuration file](plugin_services.md#declaring-a-service).
+3. Decide on a scope: project or application.
+4. Define the state class.
+5. Specify the [storage location](#defining-the-storage-location) using [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java).
+
+> Instances of extensions can't persist their state by implementing `PersistentStateComponent`.
+> If an extension needs to have a persistent state, define a separate service responsible for managing that state.
+>
+{style="note"}
 
 ### Implementing the `PersistentStateComponent` Interface
 

@@ -874,3 +874,14 @@ Components save their state in the following files:
 - Project-level: project (<path>.ipr</path>) file.
   However, if the workspace option in the <path>[plugin.xml](plugin_configuration_file.md)</path> file is set to `true`, then the workspace (<path>.iws</path>) file is used instead.
 - Module-level: module (<path>.iml</path>) file.
+
+## Typical Storage Locations
+
+| Storage | Typical use | VCS recommendation |
+|---|---|---|
+| <path>workspace.xml</path> (`StoragePathMacros.WORKSPACE_FILE`) | Personal settings for a single project. | Do not track. |
+| `StoragePathMacros.CACHE_FILE` | Data that is safe to delete and regenerate. Project-level caches are stored outside the project directory, and application-level caches are stored outside the IDE configuration directory. | Do not track. |
+| <path>misc.xml</path> | Default storage for project-level settings in directory-based projects when no explicit storage is configured. It can contain settings from multiple plugins, so prefer a [dedicated file](#defining-the-storage-location) for your plugin. | Tracking is optional if the file contains only shared project settings. Do not track it if it contains user-specific or machine-specific values. |
+| <path>other.xml</path> (`StoragePathMacros.NON_ROAMABLE_FILE`) | Deprecated storage for [non-roaming](roaming_settings.md#roaming-types) application-level settings. | N/A|
+
+For guidance on which project files to track, see [Share project settings through VCS](https://www.jetbrains.com/help/idea/configure-project-settings.html#share-project-through-vcs) in the IntelliJ IDEA documentation.

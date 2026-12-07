@@ -264,7 +264,7 @@ Place `@Transient` on the field or, for a bean property, on the getter, to exclu
 
 ### Defining the Storage Location
 
-To specify where precisely the persisted values are stored, annotate the `PersistentStateComponent` implementation with `@State` annotation containing a `@Storage` annotation.
+To specify where precisely the persisted values are stored, annotate the `PersistentStateComponent` implementation with [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java) annotation containing [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).
 
 The following example configures application-level settings persisted to `mySettings.xml` under the IDE configuration directory.
 

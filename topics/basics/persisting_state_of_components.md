@@ -457,16 +457,30 @@ If the underlying persistence model or storage format has changed, a [`Converter
 
 ### Persistent Component Lifecycle
 
-The `PersistentStateComponent.loadState()` method is called in two cases:
-1. After the component is created (only if there is some non-default state persisted for the component)
-2. After the XML file with the persisted state is changed externally (for example, if the project file was updated from the version control system)
+#### Saving the persistent state to XML
 
-In the latter case, the component is responsible for updating the UI and other related components according to the changed state.
+During save processing, the IntelliJ Platform calls `getState()` to obtain the state to persist.
 
-During save processing, `PersistentStateComponent.getState()` retrieves the state to persist.
-If the component implements [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java), the Platform can use `getStateModificationCount()` to detect changes and skip calling `getState()` when the state has not changed.
-If the state returned from `getState()` is equal to the default state (obtained by creating the state class with a default constructor), nothing is persisted in the XML.
-Otherwise, the returned state is serialized in XML and stored.
+The Platform serializes only state properties that differ from their default values.
+For example, if the default state has `count = 0` and `enabled = false`, and the current state has `count = 1` and `enabled = false`, only `count` is persisted to XML.
+If all properties have their default values, the serialized state is empty, and the Platform does not write this component to XML.
+
+For persistent components that implement [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java), the Platform can skip calling `getState()` if the value returned by `getStateModificationCount()` has not changed.
+As a result, the Platform may not save state changes that do not update the modification count.
+
+> `SerializablePersistentStateComponent` and `SimplePersistentStateComponent` implement this interface and track changes made through their supported update patterns.
+>
+
+#### Loading the persistent state from XML
+
+When the IntelliJ Platform creates a persistent component, it loads its persisted state.
+
+If persisted state exists, the Platform calls `loadState()`.
+Otherwise, it calls `noStateLoaded()`, which does nothing by default.
+
+While the IDE is running, an external change to the state file can cause the Platform to call `loadState()` again.
+For example, this can happen after a project file is updated from version control.
+The component must apply the new state to its UI and related runtime objects.
 
 ## Using `PropertiesComponent` for Simple Non-Roamable Persistence
 

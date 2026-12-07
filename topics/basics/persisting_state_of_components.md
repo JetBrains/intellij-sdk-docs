@@ -504,11 +504,13 @@ Such a `ConverterProvider` creates a [`ProjectConverter`](%gh-ic%/platform/lang-
 >
 
 Use the `create*Converter()` methods to return a [`ConversionProcessor`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConversionProcessor.java) for supported project files.
-If the conversion affects other files, override `getAdditionalAffectedFiles()` to list them.
-Then migrate those files in `preProcessingFinished()`, `processingFinished()`, or `postProcessingFinished()`.
+Each `ConversionProcessor.isConversionNeeded()` checks whether the settings handled by that processor use the old format.
+Its `process()` method converts those settings.
 
-Make `isConversionNeeded()` return `true` only when the project uses the old format.
-This prevents the IDE from showing a conversion dialog for projects that do not need migration.
+`ProjectConverter.isConversionNeeded()` reports whether files not covered by a `ConversionProcessor` need conversion.
+Override `getAdditionalAffectedFiles()` to list those files.
+Migrate them in `preProcessingFinished()`, `processingFinished()`, or `postProcessingFinished()`.
+Return `true` only when those files need migration, so the IDE does not show a conversion dialog for a project that does not need it.
 
 #### Application-scoped Settings Migration
 
@@ -544,6 +546,8 @@ If a component moves to a new storage file, keep the old storage as deprecated:
 
 </tab>
 </tabs>
+
+The IntelliJ Platform reads state from deprecated storage only if the new storage does not exist, and does not write state to deprecated storage.
 
 ### Persistent Component Lifecycle
 

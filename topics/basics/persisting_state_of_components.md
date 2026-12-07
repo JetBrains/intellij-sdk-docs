@@ -327,12 +327,14 @@ The `@State` annotation has the following fields:
 - **`storages`**: lists the [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations that specify the storage locations.
 
 
-| Setting | Scope and storage |
+| Data to persist | Storage configuration |
 |---|---|
-| Application-level setting | Application service with a named storage, such as `@Storage("myPlugin.xml")` under the IDE configuration directory. |
-| Project-level setting | Project service with named storage, such as `@Storage("myPlugin.xml")`; the file is under <path>.idea</path> in directory-based projects. |
-| Personal or machine setting for one project | Project service with `@Storage(StoragePathMacros.WORKSPACE_FILE)` |
-| Rebuildable project or application data | `@Storage(StoragePathMacros.CACHE_FILE)` at the corresponding scope; use only for data that is safe to delete and rebuild. |
+| Application-level settings | Application service with named storage, such as `@Storage("myPlugin.xml")`. |
+| Shared project settings | Project service with named storage, such as `@Storage("myPlugin.xml")`. |
+| Personal or machine-specific settings for one project | Project service with `@Storage(StoragePathMacros.WORKSPACE_FILE)`. |
+| Rebuildable project or application data | `@Storage(StoragePathMacros.CACHE_FILE)` at the corresponding scope. Use only for data that is safe to delete and rebuild. |
+
+For default storage locations and version-control recommendations, see [Typical Storage Locations](#typical-storage-locations).
 
 > For application-level settings, the `storage` parameter is mandatory.
 > Use a custom file instead of the deprecated <path>other.xml</path>.

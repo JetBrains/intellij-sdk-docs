@@ -331,9 +331,9 @@ The `@State` annotation has the following fields:
 
 | Setting | Scope and storage |
 |---|---|
-| Application-level setting | Application service with a named file such as <path>mySettings.xml</path> under the IDE configuration directory. |
+| Application-level setting | Application service with a named storage, such as `@Storage("myPlugin.xml")` under the IDE configuration directory. |
 | Project-level setting | Project service with named storage, such as `@Storage("myPlugin.xml")`; the file is under <path>.idea</path> in directory-based projects. |
-| Personal setting for one project| Project service with `@Storage(StoragePathMacros.WORKSPACE_FILE)`; typically <path>.idea/workspace.xml</path>. |
+| Personal or machine setting for one project | Project service with `@Storage(StoragePathMacros.WORKSPACE_FILE)` |
 | Rebuildable project or application data | `@Storage(StoragePathMacros.CACHE_FILE)` at the corresponding scope; use only for data that is safe to delete and rebuild. |
 
 > For application-level settings, the `storage` parameter is mandatory.

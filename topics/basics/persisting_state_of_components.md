@@ -229,7 +229,7 @@ class MySettings /* ...  */
 
 The `@State` annotation has the following fields:
 - **`name`** (required): identifies the persisted component and appears as the `name` attribute of its `<component>` element in the persisted XML.
-- **`storages`**: one or more of [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations to specify the storage locations.
+- **`storages`**: lists the [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations that specify the storage locations.
 
 
 | Setting | Scope and storage |
@@ -239,17 +239,15 @@ The `@State` annotation has the following fields:
 | Personal setting for one project| Project service with `@Storage(StoragePathMacros.WORKSPACE_FILE)`; typically <path>.idea/workspace.xml</path>. |
 | Rebuildable project or application data | `@Storage(StoragePathMacros.CACHE_FILE)` at the corresponding scope; use only for data that is safe to delete and rebuild. |
 
-> For application-level storage, it is strongly recommended to use a custom file.
-> Using of <path>other.xml</path> is deprecated.
+> For application-level settings, the `storage` parameter is mandatory.
+> Use a custom file instead of the deprecated <path>other.xml</path>.
+>
+> For shared project settings, specify a dedicated file with `@Storage("myPlugin.xml")` so the team can track your plugin's settings separately in version control.
+>
+> Without an explicit project storage location, the IntelliJ Platform uses <path>.idea/misc.xml</path> in directory-based projects.
+> This file can mix settings from multiple plugins, including machine-specific values such as local tool paths that can cause versioning conflicts.
 >
 {style="note"}
-
-> For project-level storage, it is strongly recommended to use a custom file. Without an explicit project storage, the platform typically uses <path>.idea/misc.xml</path> for a directory-based project.
-> This file can contain settings from multiple plugins.
-> Teams may track it in version control to share stable project settings, but the file can also contain personal settings or machine-specific data such as local file paths.
->
->
-
 
 Refer to [`StoragePathMacros`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/StoragePathMacros.java) for commonly used macros.
 

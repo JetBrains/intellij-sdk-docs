@@ -493,15 +493,16 @@ If the underlying persistence model or storage format has changed, a [`Converter
 
 During save processing, the IntelliJ Platform calls `getState()` to obtain the state to persist.
 
-The Platform serializes only state properties that differ from their default values.
+With default XML serialization, the IntelliJ Platform serializes only state properties that differ from their default values.
 For example, if the default state has `count = 0` and `enabled = false`, and the current state has `count = 1` and `enabled = false`, only `count` is persisted to XML.
-If all properties have their default values, the serialized state is empty, and the Platform does not write this component to XML.
+If all properties have their default values, no state values are written for the component.
 
 For persistent components that implement [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java), the Platform can skip calling `getState()` if the value returned by `getStateModificationCount()` has not changed.
 As a result, the Platform may not save state changes that do not update the modification count.
 
 > `SerializablePersistentStateComponent` and `SimplePersistentStateComponent` implement this interface and track changes made through their supported update patterns.
 >
+{style="note"}
 
 #### Loading the persistent state from XML
 

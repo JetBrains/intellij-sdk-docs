@@ -328,10 +328,11 @@ The `@State` annotation has the following fields:
 > For application-level settings, the `storage` parameter is mandatory.
 > Use a custom file instead of the deprecated <path>other.xml</path>.
 >
-> For shared project settings, specify a dedicated file with `@Storage("myPlugin.xml")` so the team can track your plugin's settings separately in version control.
+> For project-level settings, it is strongly recommend to use `@Storage` with an explicit file name, as in `@Storage("myPlugin.xml")`.
+> A dedicated file makes it clear where your plugin stores its settings.
 >
 > Without an explicit project storage location, the IntelliJ Platform uses <path>.idea/misc.xml</path> in directory-based projects.
-> This file can mix settings from multiple plugins, including machine-specific values such as local tool paths that can cause versioning conflicts.
+> That file can contain settings from multiple plugins.
 >
 {style="note"}
 

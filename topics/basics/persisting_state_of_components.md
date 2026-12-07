@@ -784,15 +784,16 @@ Project-level values are stored in the project’s `.idea/workspace.xml` file, w
 
 ## Legacy Kotlin API (`SimplePersistentStateComponent`) {id="SimplePersistentStateComponent" collapsible="true"}
 
-> When targeting 2022.3 and newer, prefer [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent).
+> For plugins targeting IntelliJ Platform 2022.3 or later, prefer [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent).
 >
 {style="note"}
 
-[`SimplePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SimplePersistentStateComponent.kt) is parameterized by a subclass of [`BaseState`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/BaseState.kt).
-`BaseState` provides a set of handy [property delegates](https://kotlinlang.org/docs/delegated-properties.html), which make it easy to create properties with default values.
+[`SimplePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SimplePersistentStateComponent.kt) uses a mutable Kotlin state class that extends [`BaseState`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/BaseState.kt).
+Use the [property delegates](https://kotlinlang.org/docs/delegated-properties.html) provided by `BaseState` to declare properties with default values and track changes made through their setters.
 
-Delegates track simple property modifications internally.
-Note that incremental collection modification (adding, removing, or modifying collection objects) may require manual `BaseState.incrementModificationCount()` invocation (see its Javadoc for details).
+For properties declared with `stringSet()`, `treeSet()`, or `linkedMap()`, call `BaseState.incrementModificationCount()` after each in-place change to the collection.
+The `list()` and `map()` delegates track changes such as adding or removing entries,
+but you still need to call `incrementModificationCount()` if you modify a list element or a map key or value in place.
 
 Example:
 

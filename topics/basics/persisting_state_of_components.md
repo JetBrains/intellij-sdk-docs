@@ -145,8 +145,15 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
       }
     }
 
+  fun addNumber(number: Int) {
+    updateState { current ->
+      current.copy(numbers = current.numbers + number)
+    }
+  }
+
   data class State (
-    @Property val stringValue: String = "default value"
+    @Property val stringValue: String = "default value",
+    @Property val numbers: List<Int> = emptyList()
   )
 }
 ```
@@ -251,10 +258,15 @@ For `SerializablePersistentStateComponent`, declare the state as a `data class` 
 
 - Annotate those properties with `@Property`, so the serializer can use their backing fields without setters.
 - Make sure that every such a property has a default value.
-- Ensure immutable values for collections and maps. A `val` property does not make a collection or a map immutable, because their elements might change.
+- Ensure immutable values for collections and maps.
+A `val` property does not make a collection or a map immutable, because their elements might change.
+To update the collection, create a new list and replace the state with `copy()` inside `updateState()`.
+Do not mutate the existing list in place, because the component tracks state replacements.
 
 Kotlin automatically generates `equals()` methods for any `data class`.
 This helps to track changes in state class instances.
+
+For an example of updating a collection without mutating it in place, see the [Kotlin implementation](#SerializablePersistentStateComponent).
 </tab>
 <tab title="Java" group-key="java">
 

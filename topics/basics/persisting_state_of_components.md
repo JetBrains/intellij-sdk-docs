@@ -235,16 +235,6 @@ For `SerializablePersistentStateComponent`, declare the state as a `data class` 
 
 Kotlin automatically generates `equals()` methods for any `data class`.
 This helps to track changes in state class instances.
-
-Use [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java) to exclude a bean property from serialization.
-
-```kotlin
-import com.intellij.util.xmlb.annotations.Transient
-
-data class State (
-  @Transient val transientValue: String = "Not persisted"
-)
-```
 </tab>
 <tab title="Java" group-key="java">
 
@@ -257,8 +247,6 @@ Remember to provide default constructor -- either explicitly defined or generate
 
 Override `equals()` to compare state values rather than object identity.
 Without an override, the serializer compares serializable members field by field.
-
-Place `@Transient` on the field or, for a bean property, on the getter, to exclude it from serialization.
 </tab>
 </tabs>
 
@@ -347,6 +335,36 @@ To use the default bean serialization but customize the storage format in XML (f
 [`@XMap`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/XMap.java),
 and [`@XCollection`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/XCollection.java)
 annotations.
+
+Use [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java) to exclude a state property from serialization.
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+import com.intellij.util.xmlb.annotations.Transient
+
+data class State (
+  @Transient val transientValue: String = "Not persisted"
+)
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+Place `@Transient` on the field or, for a bean property, on the getter.
+
+```java
+import com.intellij.util.xmlb.annotations.Transient;
+
+public final class State {
+  @Transient
+  public String transientValue = "Not persisted";
+}
+```
+
+</tab>
+</tabs>
 
 If the state to serialize doesn't map cleanly to a JavaBean, then `org.jdom.Element` can be used as the state class.
 In that case, use the `getState()` method to build an XML element with an arbitrary structure, which then is saved directly in the state XML file.

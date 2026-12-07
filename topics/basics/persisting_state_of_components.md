@@ -257,14 +257,11 @@ For other types, use a custom converter as shown in [](#persisting-values-with-a
 For `SerializablePersistentStateComponent`, declare the state as a `data class` with persisted values as `val` properties in its primary constructor.
 
 - Annotate those properties with `@Property`, so the serializer can use their backing fields without setters.
-- Make sure that every such a property has a default value.
+- Give every primary-constructor parameter a default value; Kotlin then generates a JVM no-argument constructor.
 - Ensure immutable values for collections and maps.
-A `val` property does not make a collection or a map immutable, because their elements might change.
-To update the collection, create a new list and replace the state with `copy()` inside `updateState()`.
-Do not mutate the existing list in place, because the component tracks state replacements.
+A `val` property does not make a collection or map immutable, because its contents can still change.
 
-Kotlin automatically generates `equals()` methods for any `data class`.
-This helps to track changes in state class instances.
+Kotlin generates an `equals()` method for a `data class` that compares the properties declared in its primary constructor.
 
 For an example of updating a collection without mutating it in place, see the [Kotlin implementation](#SerializablePersistentStateComponent).
 </tab>

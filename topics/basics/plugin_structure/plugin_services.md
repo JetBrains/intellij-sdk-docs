@@ -61,7 +61,7 @@ The service instance will be created in the scope according to the caller (see [
 
 * None of these attributes/restrictions (available for [registration of non-light services](#declaring-a-service)) is allowed: `id`, `os`, `client`, `overrides`, `configurationSchemaKey`/`preload` (Internal API).
 * There is no separate headless/test implementation required.
-* Service class must be `final`.
+* The light service class must be final. In Java, declare it with `final`. In Kotlin, classes are final by default, so a plain `class` declaration is sufficient.
 * [Constructor injection](#ctor) of dependency services is not supported.
 * [Roaming](roaming_settings.md#requirements-for-roamable-components) is not supported for application-level light services that implement [`PersistentStateComponent`](persisting_state_of_components.md).
   Setting `roamingType = RoamingType.DISABLED` is recommended to make it explicit that the service’s state should not roam.

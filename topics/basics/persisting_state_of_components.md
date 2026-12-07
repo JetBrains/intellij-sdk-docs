@@ -210,32 +210,53 @@ Place `@Transient` on the field or, for a bean property, on the getter, to exclu
 
 ### Defining the Storage Location
 
-To specify where precisely the persisted values are stored, add the ` @State ` annotation to the `PersistentStateComponent` implementation.
+To specify where precisely the persisted values are stored, annotate the `PersistentStateComponent` implementation with `@State` annotation containing a `@Storage` annotation.
 
-It has the following fields:
-- `name` (required) – specifies the name of the state (name of the root tag in XML).
-- `storages` – one or more of [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations to specify the storage locations.
-  Optional for project-level values – a standard project file is used in this case.
-- `reloadable` (optional) – if set to false, a full project (or application) reload is required when the XML file is changed externally, and the state has changed.
+The following example configures application-level settings persisted to `mySettings.xml` under the IDE configuration directory.
 
-The simplest ways of specifying the `@Storage` annotation are as follows:
-- `@Storage(StoragePathMacros.WORKSPACE_FILE)` – for values stored in the project workspace file (project-level components only).
-- `@Storage("yourName.xml")` – if a component is project-level, for <path>.ipr</path>-based projects, a standard project file is used automatically, and there is no need to specify anything.
+```kotlin
+import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.State
+import com.intellij.openapi.components.Storage
 
-The state is persisted in a separate file by specifying a different setting for the `value` parameter, which was the `file` parameter before 2016.x.
+@Service
+@State(
+  name = "MySettings",
+  storages = [Storage("mySettings.xml")]
+)
+class MySettings /* ...  */
+```
+
+The `@State` annotation has the following fields:
+- **`name`** (required): identifies the persisted component and appears as the `name` attribute of its `<component>` element in the persisted XML.
+- **`storages`**: one or more of [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations to specify the storage locations.
+
+
+| Setting | Scope and storage |
+|---|---|
+| Application-level setting | Application service with a named file such as <path>mySettings.xml</path> under the IDE configuration directory. |
+| Project-level setting | Project service with named storage, such as `@Storage("myPlugin.xml")`; the file is under <path>.idea</path> in directory-based projects. |
+| Personal setting for one project| Project service with `@Storage(StoragePathMacros.WORKSPACE_FILE)`; typically <path>.idea/workspace.xml</path>. |
+| Rebuildable project or application data | `@Storage(StoragePathMacros.CACHE_FILE)` at the corresponding scope; use only for data that is safe to delete and rebuild. |
 
 > For application-level storage, it is strongly recommended to use a custom file.
 > Using of <path>other.xml</path> is deprecated.
 >
 {style="note"}
 
-When planning the storage location, consider its intended purpose.
-A project-level custom file should be preferred for storing plugin settings.
-To store cached values, use `@Storage(StoragePathMacros.CACHE_FILE)`.
+> For project-level storage, it is strongly recommended to use a custom file. Without an explicit project storage, the platform typically uses <path>.idea/misc.xml</path> for a directory-based project.
+> This file can contain settings from multiple plugins.
+> Teams may track it in version control to share stable project settings, but the file can also contain personal settings or machine-specific data such as local file paths.
+>
+>
+
+
 Refer to [`StoragePathMacros`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/StoragePathMacros.java) for commonly used macros.
 
 The `roamingType` parameter of the `@Storage` annotation specifies whether and how the settings are shared between IDE installations.
 See [](roaming_settings.md#roaming-types) for details.
+
+The `reloadable` parameter of the `@State` annotation (optional) – if set to false, a full project (or application) reload is required when the XML file is changed externally, and the state has changed.
 
 ### Customizing the XML Format of Persisted Values
 

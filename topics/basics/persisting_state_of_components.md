@@ -487,8 +487,15 @@ class State {
 
 #### Project-scoped Settings Migration
 
-If a plugin changes the format of persisted project configuration files, use a [`ConverterProvider`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConverterProvider.java).
+If a plugin changes the format of persisted project configuration files, declare a  [`com.intellij.project.converterProvider`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConverterProvider.java) extension in the plugin configuration file.
 It creates a [`ProjectConverter`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ProjectConverter.java), which runs before the project is loaded and migrates XML configuration files.
+
+```xml
+<extensions defaultExtensionNs="com.intellij">
+  <project.converterProvider
+    implementation="com.example.myplugin.project.MyProjectConverterProvider" />
+</extensions>
+```
 
 > Use a converter only for major format changes.
 >For a simple state property change, prefer migration in `PersistentStateComponent` methods or deprecate the old [`Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).

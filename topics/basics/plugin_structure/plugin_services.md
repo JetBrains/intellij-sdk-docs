@@ -63,7 +63,8 @@ The service instance will be created in the scope according to the caller (see [
 * There is no separate headless/test implementation required.
 * Service class must be `final`.
 * [Constructor injection](#ctor) of dependency services is not supported.
-* If an application-level light service is a [PersistentStateComponent](persisting_state_of_components.md), [roaming](roaming_settings.md#requirements-for-roamable-components) must be disabled (`roamingType = RoamingType.DISABLED`).
+* [Roaming](roaming_settings.md#requirements-for-roamable-components) is not supported for application-level light services that implement [`PersistentStateComponent`](persisting_state_of_components.md).
+  Setting `roamingType = RoamingType.DISABLED` is recommended to make it explicit that the service’s state should not roam.
 
 Use these inspections to verify above restrictions and highlight non-light services that can be converted (2023.3):
 

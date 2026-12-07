@@ -31,14 +31,68 @@ To use it:
 1. Create a class that inherits from one of the [`PersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponent.java) implementations.
 2. Declare it either as a [light service](plugin_services.md#light-services) with an annotation
    or as a [service registered in the plugin configuration file](plugin_services.md#declaring-a-service).
-3. Decide on a scope: project or application.
-4. Define the state class.
-5. Specify the [storage location](#defining-the-storage-location) using [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java).
+3. Choose scope, state and storage:
+   1. Decide on a scope: project or application.
+   2. Define the state class.
+   3. Specify the [storage location](#defining-the-storage-location) using [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java).
 
 > Instances of extensions can't persist their state by implementing `PersistentStateComponent`.
 > If an extension needs to have a persistent state, define a separate service responsible for managing that state.
 >
 {style="note"}
+
+### Defining the Component Scope
+
+The service registration determines whether the component persists settings at the application level or separately for each project.
+
+For [light services](plugin_services.md#light-services), the `@Service` annotation determines the scope:
+
+- Use `@Service(Service.Level.PROJECT)` for project-level settings.
+- Use `@Service` or `@Service(Service.Level.APP)` for application-level settings.
+
+For services registered in the [plugin configuration file](plugin_configuration_file.md),
+use `<projectService>` for project-level settings or `<applicationService>` for application-level settings.
+
+The following examples declare a project-scoped light service and retrieve it from a `Project` instance.
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+import com.intellij.openapi.components.Service
+
+@Service(Service.Level.PROJECT)
+// additional annotations
+class MySettings /* ... */
+```
+
+This persistent component can be retrieved using the `service` extension function:
+
+```kotlin
+val settings = project.service<MySettings>()
+settings.compactMode = true
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+```java
+import com.intellij.openapi.components.Service;
+
+@Service(Service.Level.PROJECT)
+// additional annotations
+public class MySettings { /* ... */ }
+```
+
+This persistent component can be retrieved from a project:
+
+```java
+MySettings settings = project.getService(MySettings.class);
+settings.setCompactMode(true);
+```
+
+</tab>
+</tabs>
 
 ### Implementing a Persistent State Component
 {#implementing-the-persistentstatecomponent-interface}
@@ -214,6 +268,9 @@ To specify where precisely the persisted values are stored, annotate the `Persis
 
 The following example configures application-level settings persisted to `mySettings.xml` under the IDE configuration directory.
 
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
 ```kotlin
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
@@ -226,6 +283,25 @@ import com.intellij.openapi.components.Storage
 )
 class MySettings /* ...  */
 ```
+
+</tab>
+<tab title="Java" group-key="java">
+
+```java
+import com.intellij.openapi.components.Service;
+import com.intellij.openapi.components.State;
+import com.intellij.openapi.components.Storage;
+
+@Service
+@State(
+  name = "MySettings",
+  storages = @Storage("mySettings.xml")
+)
+public class MySettings { /* ... */ }
+```
+
+</tab>
+</tabs>
 
 The `@State` annotation has the following fields:
 - **`name`** (required): identifies the persisted component and appears as the `name` attribute of its `<component>` element in the persisted XML.

@@ -847,7 +847,7 @@ Use `isValueSet()` only when a saved value must be distinguished from an absent 
 
 The underlying storage mechanism is an internal implementation detail.
 
-Project-level values are stored in the project’s `.idea/workspace.xml` file, while application-level values are stored in the IDE [configuration directory](https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html#config-directory).
+Project-level values are stored in the project’s <path>.idea/workspace.xml</path> file, while application-level values are stored in the IDE [configuration directory](https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html#config-directory).
 
 ## Legacy Kotlin API (`SimplePersistentStateComponent`) {id="SimplePersistentStateComponent" collapsible="true"}
 
@@ -894,6 +894,6 @@ Components save their state in the following files:
 | <path>workspace.xml</path> (`StoragePathMacros.WORKSPACE_FILE`) | Personal settings for a single project. | Do not track. |
 | `StoragePathMacros.CACHE_FILE` | Data that is safe to delete and regenerate. Project-level caches are stored outside the project directory, and application-level caches are stored outside the IDE configuration directory. | Do not track. |
 | <path>misc.xml</path> | Default storage for project-level settings in directory-based projects when no explicit storage is configured. It can contain settings from multiple plugins, so prefer a [dedicated file](#defining-the-storage-location) for your plugin. | Tracking is optional if the file contains only shared project settings. Do not track it if it contains user-specific or machine-specific values. |
-| <path>other.xml</path> (`StoragePathMacros.NON_ROAMABLE_FILE`) | Deprecated storage for [non-roaming](roaming_settings.md#roaming-types) application-level settings. | N/A|
+| <path>other.xml</path> (`StoragePathMacros.NON_ROAMABLE_FILE`) | Deprecated storage for [non-roaming](roaming_settings.md#roaming-types) application-level settings. | N/A |
 
 For guidance on which project files to track, see [Share project settings through VCS](https://www.jetbrains.com/help/idea/configure-project-settings.html#share-project-through-vcs) in the IntelliJ IDEA documentation.

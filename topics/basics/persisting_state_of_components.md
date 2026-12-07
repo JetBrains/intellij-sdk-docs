@@ -485,7 +485,56 @@ class State {
 
 ### Migrating Persisted Values
 
-If the underlying persistence model or storage format has changed, a [`ConverterProvider`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConverterProvider.java) can provide [`ProjectConverter`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ProjectConverter.java), whose `getAdditionalAffectedFiles()` method returns affected files to migrate and performs programmatic migration of stored values.
+#### Project-scoped Settings Migration
+
+If a plugin changes the format of persisted project configuration files, use a [`ConverterProvider`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConverterProvider.java).
+It creates a [`ProjectConverter`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ProjectConverter.java), which runs before the project is loaded and migrates XML configuration files.
+
+> Use a converter only for major format changes.
+>For a simple state property change, prefer migration in `PersistentStateComponent` methods or deprecate the old [`Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).
+>
+
+Use the `create*Converter()` methods to return a [`ConversionProcessor`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConversionProcessor.java) for supported project files.
+If the conversion affects other files, override `getAdditionalAffectedFiles()` to list them.
+Then migrate those files in `preProcessingFinished()`, `processingFinished()`, or `postProcessingFinished()`.
+
+Make `isConversionNeeded()` return `true` only when the project uses the old format.
+This prevents the IDE from showing a conversion dialog for projects that do not need migration.
+
+#### Application-scoped Settings Migration
+
+For an application-level migration, keep the state backward compatible and migrate old values in the component state code, for example in `loadState()`.
+
+If a component moves to a new storage file, keep the old storage as deprecated:
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+@State(
+  name = "MySettings",
+  storages = [
+    Storage("new-settings.xml"),
+    Storage("old-settings.xml", deprecated = true),
+  ],
+)
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+```java
+@State(
+  name = "MySettings",
+  storages = {
+    @Storage("new-settings.xml"),
+    @Storage(value = "old-settings.xml", deprecated = true)
+  }
+)
+```
+
+</tab>
+</tabs>
 
 ### Persistent Component Lifecycle
 

@@ -784,7 +784,7 @@ Project-level values are stored in the project’s `.idea/workspace.xml` file, w
 
 ## Legacy Kotlin API (`SimplePersistentStateComponent`) {id="SimplePersistentStateComponent" collapsible="true"}
 
-> In plugins targeting 2022.3 and newer, prefer [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent).
+> When targeting 2022.3 and newer, prefer [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent).
 >
 {style="note"}
 

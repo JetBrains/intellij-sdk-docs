@@ -71,7 +71,7 @@ For [light services](plugin_services.md#light-services), the `@Service` annotati
 For services registered in the [plugin configuration file](plugin_configuration_file.md),
 use `<projectService>` for project-level settings or `<applicationService>` for application-level settings.
 
-The following examples declare a project-scoped light service and retrieve it from a `Project` instance.
+The following example declares a project-scoped light service and retrieves it from a `Project` instance.
 
 <tabs group="languages">
 <tab title="Kotlin" group-key="kotlin">

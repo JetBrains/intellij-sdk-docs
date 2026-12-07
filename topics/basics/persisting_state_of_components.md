@@ -291,6 +291,10 @@ public class MySettings { /* ... */ }
 </tab>
 </tabs>
 
+> For a Java example that persists application-level settings into an explicit storage file with `@Storage`, see [`AppSettings` in the Settings Tutorial](settings_tutorial.md#the-appsettings-class).
+>
+{style="note"}
+
 The `@State` annotation has the following fields:
 - **`name`** (required): identifies the persisted component and appears as the `name` attribute of its `<component>` element in the persisted XML.
 - **`storages`**: lists the [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations that specify the storage locations.

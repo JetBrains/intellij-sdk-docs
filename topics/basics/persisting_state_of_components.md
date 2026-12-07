@@ -279,7 +279,7 @@ Without an override, the serializer compares serializable members field by field
 
 ### Defining the Storage Location
 
-To specify where precisely the persisted values are stored, annotate the `PersistentStateComponent` implementation with [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java) annotation containing [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).
+To specify where the component stores its state, annotate the `PersistentStateComponent` implementation with [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java) annotation containing [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).
 
 The following example configures application-level settings persisted to `mySettings.xml` under the IDE configuration directory.
 
@@ -336,7 +336,7 @@ The `@State` annotation has the following fields:
 
 For default storage locations and version-control recommendations, see [Typical Storage Locations](#typical-storage-locations).
 
-> For application-level settings, the `storage` parameter is mandatory.
+> For application-level settings, the `storages` parameter must contain at least one `@Storage` entry.
 > Use a custom file instead of the deprecated <path>other.xml</path>.
 >
 > For project-level settings, it is strongly recommend to use `@Storage` with an explicit file name, as in `@Storage("myPlugin.xml")`.
@@ -352,7 +352,7 @@ Refer to [`StoragePathMacros`](%gh-ic%/platform/projectModel-api/src/com/intelli
 The `roamingType` parameter of the `@Storage` annotation specifies whether and how the settings are shared between IDE installations.
 See [](roaming_settings.md#roaming-types) for details.
 
-The `reloadable` parameter of the `@State` annotation (optional) – if set to false, a full project (or application) reload is required when the XML file is changed externally, and the state has changed.
+If `reloadable` is `false`, a full project or application reload is required when the XML file changes externally and the state has changed.
 
 ### Customizing the XML Format of Persisted Values
 

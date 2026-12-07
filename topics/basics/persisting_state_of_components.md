@@ -34,7 +34,7 @@ To use it:
 3. Choose scope, state and storage:
    1. Decide on a scope: project or application.
    2. Define the state class.
-   3. Specify the [storage location](#defining-the-storage-location) using [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java).
+   3. Specify the [storage location](#defining-the-storage-location).
 
 > Instances of extensions can't persist their state by implementing `PersistentStateComponent`.
 > If an extension needs to have a persistent state, define a separate service responsible for managing that state.

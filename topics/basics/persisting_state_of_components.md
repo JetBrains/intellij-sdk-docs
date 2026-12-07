@@ -101,7 +101,7 @@ import com.intellij.openapi.components.Service;
 
 @Service(Service.Level.PROJECT)
 // additional annotations
-public class MySettings { /* ... */ }
+public final class MySettings { /* ... */ }
 ```
 
 This persistent component can be retrieved from a project:
@@ -182,7 +182,7 @@ Initialize its public fields with default values, which define the component's d
 ```java
 @Service
 @State(...)
-class MySettings implements PersistentStateComponent<MySettings.State> {
+public final class MySettings implements PersistentStateComponent<MySettings.State> {
 
   static class State {
     public String stringValue = "default value";
@@ -212,7 +212,7 @@ In this case, `getState()` returns the component, and `loadState()` copies the l
 ```java
 @Service
 @State(...)
-class MySettings implements PersistentStateComponent<MySettings> {
+public final class MySettings implements PersistentStateComponent<MySettings> {
 
   public String stringValue = "default value";
 
@@ -317,7 +317,7 @@ import com.intellij.openapi.components.Storage;
   name = "MySettings",
   storages = @Storage("mySettings.xml")
 )
-public class MySettings { /* ... */ }
+public final class MySettings { /* ... */ }
 ```
 
 </tab>

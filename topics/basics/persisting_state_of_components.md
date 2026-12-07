@@ -13,6 +13,26 @@ Persisting the state of components for IntelliJ Platform plugins and sharing set
 The IntelliJ Platform provides an API that allows components or services to persist their state between restarts of the IDE.
 The API allows for persisting simple key-value entries and complex state classes.
 
+## Choosing a Persistence API
+
+A plugin can use different APIs for credentials, personal values, project settings, and global application-level configuration.
+
+```mermaid
+flowchart TB
+    A{"Is the data sensitive?"}
+    A -->|Yes| S["PasswordSafe"]
+    A -->|No| B{"A few simple local values in a map-like structure?"}
+    B -->|Yes| P["PropertiesComponent"]
+    B -->|No| C{"Language?"}
+    C -->|Kotlin| K["SerializablePersistentStateComponent"]
+    C -->|Java| J["PersistentStateComponent"]
+
+    click S "persisting_sensitive_data.md"
+    click P "#using-propertiescomponent-for-simple-non-roamable-persistence"
+    click K "#SerializablePersistentStateComponent"
+    click J "#implementing-the-persistentstatecomponent-interface"
+```
+
 > [Split plugins](split_mode_and_remote_development.md) may need explicit frontend and backend synchronization metadata in addition to a regular `PersistentStateComponent` implementation.
 > See [](persistent_state_in_split_mode.md).
 >

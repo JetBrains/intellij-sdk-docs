@@ -405,9 +405,9 @@ In that case, use the `getState()` method to build an XML element with an arbitr
 In the `loadState()` method, deserialize the JDOM element tree using any custom logic.
 This is not recommended and should be avoided whenever possible.
 
-To disable the expansion of path macros ([`PathMacro`](%gh-ic%/platform/macro/src/com/intellij/ide/macro/PathMacro.java)) in stored values,
-implement [`PathMacroFilter`](%gh-ic%/jps/model-serialization/src/com/intellij/openapi/application/PathMacroFilter.java)
-and register in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.pathMacroFilter"/></include>.
+Path macros in persisted values can be expanded when the IntelliJ Platform reads them.
+To disable this expansion, implement [`PathMacroFilter`](%gh-ic%/jps/model-serialization/src/com/intellij/openapi/application/PathMacroFilter.java)
+and register it in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.pathMacroFilter"/></include>.
 
 #### Persisting Values with a Custom Converter
 

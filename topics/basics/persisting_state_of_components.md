@@ -33,11 +33,6 @@ flowchart TB
     click J "#implementing-the-persistentstatecomponent-interface"
 ```
 
-> [Split plugins](split_mode_and_remote_development.md) may need explicit frontend and backend synchronization metadata in addition to a regular `PersistentStateComponent` implementation.
-> See [](persistent_state_in_split_mode.md).
->
-{style="note" title="Split Mode"}
-
 > For persisting sensitive data like passwords, see [](persisting_sensitive_data.md).
 >
 {style="warning"}
@@ -53,6 +48,13 @@ Choose scope, service, state and storage:
 3. Define the [state class](#implementing-the-state-class).
 4. [Implement the persistent state component](#implementing-the-persistentstatecomponent-interface).
 5. Configure the [storage location](#defining-the-storage-location) in `@State` and `@Storage`.
+
+Optionally, consider the following aspects:
+
+6. For application-level settings, decide how to share them across IDE installations.
+   See [Roaming Settings](roaming_settings.md).
+7. For [split plugins](split_mode_and_remote_development.md), check whether you need explicit frontend and backend synchronization metadata.
+   See [](persistent_state_in_split_mode.md).
 
 > Instances of extensions can't persist their state by implementing `PersistentStateComponent`.
 > If an extension needs to have a persistent state, define a separate service responsible for managing that state.

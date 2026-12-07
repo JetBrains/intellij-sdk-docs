@@ -15,7 +15,9 @@ The API allows for persisting simple key-value entries and complex state classes
 
 ## Choosing a Persistence API
 
-A plugin can use different APIs for credentials, personal values, project settings, and global application-level configuration.
+- Use [`PasswordSafe`](persisting_sensitive_data.md) for credentials, passwords, API keys and other sensitive data.
+- Use [`PropertiesComponent`](#using-propertiescomponent-for-simple-non-roamable-persistence) for a few simple local values.
+- Use [`PersistentStateComponent`](#implementing-the-persistentstatecomponent-interface) for structured settings or when you need to define an explicit [storage location](#defining-the-storage-location).
 
 ```mermaid
 flowchart TB
@@ -32,10 +34,6 @@ flowchart TB
     click K "#SerializablePersistentStateComponent"
     click J "#implementing-the-persistentstatecomponent-interface"
 ```
-
-> For persisting sensitive data like passwords, see [](persisting_sensitive_data.md).
->
-{style="warning"}
 
 ## Using `PersistentStateComponent`
 

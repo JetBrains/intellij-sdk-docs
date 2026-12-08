@@ -13,70 +13,120 @@ Persisting the state of components for IntelliJ Platform plugins and sharing set
 The IntelliJ Platform provides an API that allows components or services to persist their state between restarts of the IDE.
 The API allows for persisting simple key-value entries and complex state classes.
 
-> [Split plugins](split_mode_and_remote_development.md) may need explicit frontend and backend synchronization metadata in addition to a regular `PersistentStateComponent` implementation.
-> See [](persistent_state_in_split_mode.md).
->
-{style="note" title="Split Mode"}
+## Choosing a Persistence API
 
-> For persisting sensitive data like passwords, see [](persisting_sensitive_data.md).
->
-{style="warning"}
+- Use [`PasswordSafe`](persisting_sensitive_data.md) for credentials, passwords, API keys and other sensitive data.
+- Use [`PropertiesComponent`](#using-propertiescomponent-for-simple-non-roamable-persistence) for a few simple local values.
+- Use [`PersistentStateComponent`](#implementing-the-persistentstatecomponent-interface) for structured settings or when you need to define an explicit [storage location](#defining-the-storage-location).
+
+```mermaid
+flowchart TB
+    A{"Is the data sensitive?"}
+    A -->|Yes| S["PasswordSafe"]
+    A -->|No| B{"A few simple local values in a map-like structure?"}
+    B -->|Yes| P["PropertiesComponent"]
+    B -->|No| C{"Language?"}
+    C -->|Kotlin| K["SerializablePersistentStateComponent"]
+    C -->|Java| J["PersistentStateComponent"]
+
+    click S "persisting_sensitive_data.md"
+    click P "#using-propertiescomponent-for-simple-non-roamable-persistence"
+    click K "#SerializablePersistentStateComponent"
+    click J "#implementing-the-persistentstatecomponent-interface"
+```
 
 ## Using `PersistentStateComponent`
 
 [`PersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponent.java) allows for persisting state classes and gives the most flexibility for defining the values to be persisted, their format, and storage location.
 
-To use it:
-- mark a [service](plugin_services.md) (project or application-level service for storing project or application data, respectively) as implementing `PersistentStateComponent`
-- define the state class
-- specify the [storage location](#defining-the-storage-location) using [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java)
+Choose scope, service, state and storage:
 
-Note that instances of extensions can't persist their state by implementing `PersistentStateComponent`.
-If an extension needs to have a persistent state, define a separate service responsible for managing that state.
+1. Choose the [scope](#defining-the-component-scope): application-level settings or project-level settings.
+2. Declare the persistent state component as a [light service](plugin_services.md#light-services) or [register it in the plugin configuration file](plugin_services.md#declaring-a-service).
+3. Define the [state class](#implementing-the-state-class).
+4. [Implement the persistent state component](#implementing-the-persistentstatecomponent-interface).
+5. Configure the [storage location](#defining-the-storage-location) in `@State` and `@Storage`.
 
-### Implementing the `PersistentStateComponent` Interface
+Optionally, consider the following aspects:
+
+6. For application-level settings, decide how to share them across IDE installations.
+   See [Roaming Settings](roaming_settings.md).
+7. For [split plugins](split_mode_and_remote_development.md), check whether you need explicit frontend and backend synchronization metadata.
+   See [](persistent_state_in_split_mode.md).
+
+> Instances of extensions can't persist their state by implementing `PersistentStateComponent`.
+> If an extension needs to have a persistent state, define a separate service responsible for managing that state.
+>
+{style="note"}
+
+### Defining the Component Scope
+
+The service registration determines whether the component persists settings at the application level or separately for each project.
+
+For [light services](plugin_services.md#light-services), the `@Service` annotation determines the scope:
+
+- Use `@Service(Service.Level.PROJECT)` for project-level settings.
+- Use `@Service` or `@Service(Service.Level.APP)` for application-level settings.
+
+For services registered in the [plugin configuration file](plugin_configuration_file.md),
+use `<projectService>` for project-level settings or `<applicationService>` for application-level settings.
+
+The following example declares a project-scoped light service and retrieves it from a `Project` instance.
 
 <tabs group="languages">
 <tab title="Kotlin" group-key="kotlin">
 
-The recommended approach to implementing a persistent state component in Kotlin is to extend one of the base classes:
-1. [`SimplePersistentStateComponent`](#SimplePersistentStateComponent)
-2. [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent) (available and recommended since 2022.2)
-
-Both classes implement [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java) and track modifications count internally (in most cases; see details below).
-The `getStateModificationCount()` method helps avoid calling `PersistentStateComponent.getState()` to check whether the state is changed and must be saved.
-
-<chapter title="SimplePersistentStateComponent" id="SimplePersistentStateComponent">
-
-[`SimplePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SimplePersistentStateComponent.kt) is parameterized by a subclass of [`BaseState`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/BaseState.kt).
-`BaseState` provides a set of handy [property delegates](https://kotlinlang.org/docs/delegated-properties.html), which make it easy to create properties with default values.
-
-Delegates track simple property modifications internally.
-Note that incremental collection modification (adding, removing, or modifying collection objects) may require manual `BaseState.incrementModificationCount()` invocation (see its Javadoc for details).
-
-Example:
-
 ```kotlin
-@Service
-@State(...)
-class MySettings : SimplePersistentStateComponent<MySettings.State>(State()) {
-  class State : BaseState() {
-    var value by string("default value")
-  }
-}
+import com.intellij.openapi.components.Service
+
+@Service(Service.Level.PROJECT)
+// additional annotations
+class MySettings /* ... */
 ```
 
-</chapter>
+This persistent component can be retrieved using the `service` extension function:
+
+```kotlin
+val settings = project.service<MySettings>()
+settings.compactMode = true
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+```java
+import com.intellij.openapi.components.Service;
+
+@Service(Service.Level.PROJECT)
+// additional annotations
+public final class MySettings { /* ... */ }
+```
+
+This persistent component can be retrieved from a project:
+
+```java
+MySettings settings = project.getService(MySettings.class);
+settings.setCompactMode(true);
+```
+
+</tab>
+</tabs>
+
+### Implementing a Persistent State Component
+{#implementing-the-persistentstatecomponent-interface}
+
+A **state class** holds the values that a service persists, such as user settings.
+See [](#implementing-the-state-class) for serialization rules and supported types.
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
 
 <chapter title="SerializablePersistentStateComponent" id="SerializablePersistentStateComponent">
-<primary-label ref="2022.2"/>
 
-[`SerializablePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SerializablePersistentStateComponent.kt) is parameterized with an immutable state data class.
+Extend [`SerializablePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SerializablePersistentStateComponent.kt) with an immutable state class represented as a Kotlin `data class` whose properties have default values.
 
-State properties are exposed for reading and modification via persistent state component class' properties.
-The state properties are modified by copying the state and overwriting a modified value within `SerializablePersistentStateComponent.updateState()`, which ensures atomic modification and thread safety.
-
-The copy-on-write approach allows for full internal modification tracking.
+Expose state values through properties on the component.
+Read each value from `state` in the getter, and use `updateState()` with `copy()` in the setter to replace the state atomically.
 
 Example:
 
@@ -93,32 +143,47 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
       }
     }
 
+  fun addNumber(number: Int) {
+    updateState { current ->
+      current.copy(numbers = current.numbers + number)
+    }
+  }
+
   data class State (
-    @JvmField val stringValue: String = "default value"
+    @Property val stringValue: String = "default value",
+    @Property val numbers: List<Int> = emptyList()
   )
 }
 ```
+
+> `SerializablePersistentStateComponent` implements [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java) and tracks modifications internally.
+> Copy-on-write updates with `updateState()` ensure atomic modifications and thread safety, and allow the component to track changes.
+> During save processing, the Platform can use `getStateModificationCount()` to detect changes and skip calling `getState()` when the state has not changed.
+>
+{style="note"}
 
 </chapter>
 
 </tab>
 <tab title="Java" group-key="java">
 
-The implementation of `PersistentStateComponent` must be parameterized with the type of state class.
 The state class can either be a separate class or the class implementing `PersistentStateComponent`.
+Prefer a separate state class.
 
 <chapter title="Persistent Component with Separate State Class">
 
-In this case, the state class instance is typically stored as a field in the `PersistentStateComponent` implementation.
-When the state is loaded from the storage, it is assigned to the state field (see `loadState()`):
+The state class must have a no-argument constructor.
+Initialize its public fields with default values, which define the component's default state when nothing has been persisted.
+
+`getState()` returns the current state object for serialization, and `loadState()` replaces it with the state loaded from storage.
 
 ```java
 @Service
 @State(...)
-class MySettings implements PersistentStateComponent<MySettings.State> {
+public final class MySettings implements PersistentStateComponent<MySettings.State> {
 
   static class State {
-    public String value;
+    public String stringValue = "default value";
   }
 
   private State myState = new State();
@@ -135,20 +200,19 @@ class MySettings implements PersistentStateComponent<MySettings.State> {
 }
 ```
 
-Using a separate state class is the recommended approach.
-
 </chapter>
 
 <chapter title="Persistent Component Being a State Class">
 
-In this case, `getState()` returns the component itself, and `loadState()` copies properties of the state loaded from storage to the component instance:
+Alternatively, the component itself can be the state class.
+In this case, `getState()` returns the component, and `loadState()` copies the loaded state to it.
 
 ```java
 @Service
 @State(...)
-class MySettings implements PersistentStateComponent<MySettings> {
+public final class MySettings implements PersistentStateComponent<MySettings> {
 
-  public String stateValue;
+  public String stringValue = "default value";
 
   @Override
   public MySettings getState() {
@@ -169,16 +233,12 @@ class MySettings implements PersistentStateComponent<MySettings> {
 
 ### Implementing the State Class
 
-The implementation of `PersistentStateComponent` works by serializing public fields, [annotated](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations) private fields (see also [Customizing the XML format of persisted values](#customizing-the-xml-format-of-persisted-values)), and bean properties into an XML format.
+By default, the Platform XML Serializer serializes:
+* public fields,
+* [annotated](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations) private fields (see also [Customizing the XML format of persisted values](#customizing-the-xml-format-of-persisted-values)),
+* and bean properties.
 
-To exclude a public field or bean property from serialization, annotate the field or getter with [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java).
-
-Note that the state class must have a default constructor.
-It should return the component's default state: the one used if there is nothing persisted in the XML files yet.
-
-State class should have an `equals()` method, but state objects are compared by fields if it is not implemented.
-
-The following types of values can be persisted:
+The following data types can be persisted:
 
 - numbers (both primitive types, such as `int`, and boxed types, such as `Integer`)
 - booleans
@@ -187,11 +247,192 @@ The following types of values can be persisted:
 - maps
 - enums
 
-For other types, extend [`Converter`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/api.kt).
-See the example below.
+For other types, use a custom converter as shown in [](#persisting-values-with-a-custom-converter).
 
-#### Converter Example
-{collapsible="true"}
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+For `SerializablePersistentStateComponent`, declare the state as a `data class` with persisted values as `val` properties in its primary constructor.
+
+- Annotate those properties with `@Property`, so the serializer can use their backing fields without setters.
+- Give every primary-constructor parameter a default value; Kotlin then generates a JVM no-argument constructor.
+- Ensure immutable values for collections and maps.
+A `val` property does not make a collection or map immutable, because its contents can still change.
+
+Kotlin generates an `equals()` method for a `data class` that compares the properties declared in its primary constructor.
+
+For an example of updating a collection without mutating it in place, see the [Kotlin implementation](#SerializablePersistentStateComponent).
+</tab>
+<tab title="Java" group-key="java">
+
+In a Java state class, use public fields or bean properties with public getters and setters for persisted values.
+If the state class is nested inside the component, declare it `static` so it does not require a component instance to construct it.
+
+Set default values in field initializers or in the no-argument constructor.
+
+Remember to provide default constructor -- either explicitly defined or generated by the compiler.
+
+Override `equals()` to compare state values rather than object identity.
+Without an override, the serializer compares serializable members field by field.
+</tab>
+</tabs>
+
+### Defining the Storage Location
+
+To specify where the component stores its state, annotate the `PersistentStateComponent` implementation with [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java) annotation containing [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).
+
+The following example configures application-level settings persisted to `mySettings.xml` under the IDE configuration directory.
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.State
+import com.intellij.openapi.components.Storage
+
+@Service
+@State(
+  name = "MySettings",
+  storages = [Storage("mySettings.xml")]
+)
+class MySettings /* ...  */
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+```java
+import com.intellij.openapi.components.Service;
+import com.intellij.openapi.components.State;
+import com.intellij.openapi.components.Storage;
+
+@Service
+@State(
+  name = "MySettings",
+  storages = @Storage("mySettings.xml")
+)
+public final class MySettings { /* ... */ }
+```
+
+</tab>
+</tabs>
+
+> For a Java example that persists application-level settings into an explicit storage file with `@Storage`, see [`AppSettings` in the Settings Tutorial](settings_tutorial.md#the-appsettings-class).
+>
+{style="note"}
+
+The `@State` annotation has the following fields:
+- **`name`** (required): identifies the persisted component and appears as the `name` attribute of its `<component>` element in the persisted XML.
+- **`storages`**: lists the [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations that specify the storage locations.
+
+
+| Data to persist | Storage configuration |
+|---|---|
+| Application-level settings | Application service with named storage, such as `@Storage("myPlugin.xml")`. |
+| Shared project settings | Project service with named storage, such as `@Storage("myPlugin.xml")`. |
+| Personal or machine-specific settings for one project | Project service with `@Storage(StoragePathMacros.WORKSPACE_FILE)`. |
+| Rebuildable project or application data | `@Storage(StoragePathMacros.CACHE_FILE)` at the corresponding scope. Use only for data that is safe to delete and rebuild. |
+
+For default storage locations and version-control recommendations, see [Typical Storage Locations](#typical-storage-locations).
+
+> For application-level settings, the `storages` parameter must contain at least one `@Storage` entry.
+> Use a custom file instead of the deprecated <path>other.xml</path>.
+>
+> For project-level settings, it is strongly recommend to use `@Storage` with an explicit file name, as in `@Storage("myPlugin.xml")`.
+> A dedicated file makes it clear where your plugin stores its settings.
+>
+> Without an explicit project storage location, the IntelliJ Platform uses <path>.idea/misc.xml</path> in directory-based projects.
+> That file can contain settings from multiple plugins.
+>
+{style="note"}
+
+Refer to [`StoragePathMacros`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/StoragePathMacros.java) for commonly used macros.
+
+The `roamingType` parameter of the `@Storage` annotation specifies whether and how the settings are shared between IDE installations.
+See [](roaming_settings.md#roaming-types) for details.
+
+If `reloadable` is `false`, a full project or application reload is required when the XML file changes externally and the state has changed.
+
+### Customizing the XML Format of Persisted Values
+
+> Consider using annotation parameters only to achieve backward compatibility.
+> Otherwise, feel free to file issues about specific serialization cosmetics.
+>
+{style="note"}
+
+To use the default bean serialization but customize the storage format in XML (for example, for compatibility with previous versions of a plugin or externally defined XML formats), use the
+[`@Tag`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Tag.java),
+[`@Attribute`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Attribute.java),
+[`@Property`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Property.java),
+[`@MapAnnotation`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/MapAnnotation.java),
+[`@XMap`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/XMap.java),
+and [`@XCollection`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/XCollection.java)
+annotations.
+
+Use [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java) to exclude a state property from serialization.
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+import com.intellij.util.xmlb.annotations.Transient
+
+data class State (
+  @Transient val transientValue: String = "Not persisted"
+)
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+Place `@Transient` on the field or, for a bean property, on the getter.
+
+```java
+import com.intellij.util.xmlb.annotations.Transient;
+
+public final class State {
+  @Transient
+  public String transientValue = "Not persisted";
+}
+```
+
+</tab>
+</tabs>
+
+If the state to serialize doesn't map cleanly to a JavaBean, then `org.jdom.Element` can be used as the state class.
+In that case, use the `getState()` method to build an XML element with an arbitrary structure, which then is saved directly in the state XML file.
+In the `loadState()` method, deserialize the JDOM element tree using any custom logic.
+This is not recommended and should be avoided whenever possible.
+
+Path macros in persisted values can be expanded when the IntelliJ Platform reads them.
+To disable this expansion, implement [`PathMacroFilter`](%gh-ic%/jps/model-serialization/src/com/intellij/openapi/application/PathMacroFilter.java)
+and register it in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.pathMacroFilter"/></include>.
+
+#### Persisting Values with a Custom Converter
+
+Extend [`Converter`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/api.kt) to convert a custom state value to a string when saving it to XML and back to its original type when loading it.
+This example stores a `LocalDateTime` as a string containing the number of milliseconds since the Unix epoch.
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+class LocalDateTimeConverter : Converter<LocalDateTime>() {
+  override fun fromString(value: String): LocalDateTime {
+    val instant = Instant.ofEpochMilli(value.toLong())
+    return LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
+  }
+
+  override fun toString(value: LocalDateTime): String {
+    val instant = value.atZone(ZoneId.systemDefault()).toInstant()
+    return instant.toEpochMilli().toString()
+  }
+}
+```
+
+</tab>
+<tab title="Java" group-key="java">
 
 ```java
 class LocalDateTimeConverter extends Converter<LocalDateTime> {
@@ -213,7 +454,24 @@ class LocalDateTimeConverter extends Converter<LocalDateTime> {
 }
 ```
 
-Define the converter above in [`@OptionTag`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/OptionTag.java) or [`@Attribute`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Attribute.java):
+</tab>
+</tabs>
+
+Specify the converter in [`@OptionTag`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/OptionTag.java)
+or [`@Attribute`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Attribute.java):
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+data class State(
+  @OptionTag(converter = LocalDateTimeConverter::class)
+  var dateTime: LocalDateTime? = null,
+)
+```
+
+</tab>
+<tab title="Java" group-key="java">
 
 ```java
 class State {
@@ -222,75 +480,102 @@ class State {
 }
 ```
 
-### Defining the Storage Location
-
-To specify where precisely the persisted values are stored, add the ` @State ` annotation to the `PersistentStateComponent` implementation.
-
-It has the following fields:
-- `name` (required) – specifies the name of the state (name of the root tag in XML).
-- `storages` – one or more of [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations to specify the storage locations.
-  Optional for project-level values – a standard project file is used in this case.
-- `reloadable` (optional) – if set to false, a full project (or application) reload is required when the XML file is changed externally, and the state has changed.
-
-The simplest ways of specifying the `@Storage` annotation are as follows:
-- `@Storage(StoragePathMacros.WORKSPACE_FILE)` – for values stored in the project workspace file (project-level components only).
-- `@Storage("yourName.xml")` – if a component is project-level, for <path>.ipr</path>-based projects, a standard project file is used automatically, and there is no need to specify anything.
-
-The state is persisted in a separate file by specifying a different setting for the `value` parameter, which was the `file` parameter before 2016.x.
-
-> For application-level storage, it is strongly recommended to use a custom file.
-> Using of <path>other.xml</path> is deprecated.
->
-{style="note"}
-
-When planning the storage location, consider its intended purpose.
-A project-level custom file should be preferred for storing plugin settings.
-To store cached values, use `@Storage(StoragePathMacros.CACHE_FILE)`.
-Refer to [`StoragePathMacros`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/StoragePathMacros.java) for commonly used macros.
-
-The `roamingType` parameter of the `@Storage` annotation specifies whether and how the settings are shared between IDE installations.
-See [](roaming_settings.md#roaming-types) for details.
-
-### Customizing the XML Format of Persisted Values
-
-> Consider using annotation parameters only to achieve backward compatibility.
-> Otherwise, feel free to file issues about specific serialization cosmetics.
->
-{style="note"}
-
-To use the default bean serialization but customize the storage format in XML (for example, for compatibility with previous versions of a plugin or externally defined XML formats), use the
-[`@Tag`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Tag.java),
-[`@Attribute`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Attribute.java),
-[`@Property`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Property.java),
-[`@MapAnnotation`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/MapAnnotation.java),
-[`@XMap`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/XMap.java),
-and [`@XCollection`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/XCollection.java)
-annotations.
-
-If the state to serialize doesn't map cleanly to a JavaBean, then `org.jdom.Element` can be used as the state class.
-In that case, use the `getState()` method to build an XML element with an arbitrary structure, which then is saved directly in the state XML file.
-In the `loadState()` method, deserialize the JDOM element tree using any custom logic.
-This is not recommended and should be avoided whenever possible.
-
-To disable the expansion of path macros ([`PathMacro`](%gh-ic%/platform/macro/src/com/intellij/ide/macro/PathMacro.java)) in stored values,
-implement [`PathMacroFilter`](%gh-ic%/jps/model-serialization/src/com/intellij/openapi/application/PathMacroFilter.java)
-and register in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.pathMacroFilter"/></include>.
+</tab>
+</tabs>
 
 ### Migrating Persisted Values
 
-If the underlying persistence model or storage format has changed, a [`ConverterProvider`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConverterProvider.java) can provide [`ProjectConverter`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ProjectConverter.java), whose `getAdditionalAffectedFiles()` method returns affected files to migrate and performs programmatic migration of stored values.
+#### Project-scoped Settings Migration
+
+If a plugin changes the format of persisted project configuration files, create a  [`ConverterProvider`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConverterProvider.java) implementation
+and register it in the <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.project.converterProvider"/></include>.
+
+Such a `ConverterProvider` creates a [`ProjectConverter`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ProjectConverter.java), which runs before the project is loaded and migrates XML configuration files.
+
+```xml
+<extensions defaultExtensionNs="com.intellij">
+  <project.converterProvider
+    implementation="com.example.myplugin.project.MyProjectConverterProvider" />
+</extensions>
+```
+
+> Use a converter only for major format changes.
+>For a simple state property change, prefer migration in `PersistentStateComponent` methods or deprecate the old [`Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).
+>
+
+Use the `create*Converter()` methods to return a [`ConversionProcessor`](%gh-ic%/platform/lang-impl/src/com/intellij/conversion/ConversionProcessor.java) for supported project files.
+Each `ConversionProcessor.isConversionNeeded()` checks whether the settings handled by that processor use the old format.
+Its `process()` method converts those settings.
+
+`ProjectConverter.isConversionNeeded()` reports whether files not covered by a `ConversionProcessor` need conversion.
+Override `getAdditionalAffectedFiles()` to list those files.
+Migrate them in `preProcessingFinished()`, `processingFinished()`, or `postProcessingFinished()`.
+Return `true` only when those files need migration, so the IDE does not show a conversion dialog for a project that does not need it.
+
+#### Application-scoped Settings Migration
+
+For an application-level migration, keep the state backward compatible and migrate old values in the component state code, for example in `loadState()`.
+
+If a component moves to a new storage file, keep the old storage as deprecated:
+
+<tabs group="languages">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+@State(
+  name = "MySettings",
+  storages = [
+    Storage("new-settings.xml"),
+    Storage("old-settings.xml", deprecated = true),
+  ],
+)
+```
+
+</tab>
+<tab title="Java" group-key="java">
+
+```java
+@State(
+  name = "MySettings",
+  storages = {
+    @Storage("new-settings.xml"),
+    @Storage(value = "old-settings.xml", deprecated = true)
+  }
+)
+```
+
+</tab>
+</tabs>
+
+The IntelliJ Platform reads state from deprecated storage only if the new storage does not exist, and does not write state to deprecated storage.
 
 ### Persistent Component Lifecycle
 
-The `PersistentStateComponent.loadState()` method is called in two cases:
-1. After the component is created (only if there is some non-default state persisted for the component)
-2. After the XML file with the persisted state is changed externally (for example, if the project file was updated from the version control system)
+#### Saving the persistent state to XML
 
-In the latter case, the component is responsible for updating the UI and other related components according to the changed state.
+During save processing, the IntelliJ Platform calls `getState()` to obtain the state to persist.
 
-The `PersistentStateComponent.getState()` method is called every time the settings are saved (for example, on frame deactivation or when closing the IDE).
-If the state returned from `getState()` is equal to the default state (obtained by creating the state class with a default constructor), nothing is persisted in the XML.
-Otherwise, the returned state is serialized in XML and stored.
+With default XML serialization, the IntelliJ Platform serializes only state properties that differ from their default values.
+For example, if the default state has `count = 0` and `enabled = false`, and the current state has `count = 1` and `enabled = false`, only `count` is persisted to XML.
+If all properties have their default values, no state values are written for the component.
+
+For persistent components that implement [`PersistentStateComponentWithModificationTracker`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/PersistentStateComponentWithModificationTracker.java), the Platform can skip calling `getState()` if the value returned by `getStateModificationCount()` has not changed.
+As a result, the Platform may not save state changes that do not update the modification count.
+
+> `SerializablePersistentStateComponent` and `SimplePersistentStateComponent` implement this interface and track changes made through their supported update patterns.
+>
+{style="note"}
+
+#### Loading the persistent state from XML
+
+When the IntelliJ Platform creates a persistent component, it loads its persisted state.
+
+If persisted state exists, the Platform calls `loadState()`.
+Otherwise, it calls `noStateLoaded()`, which does nothing by default.
+
+While the IDE is running, an external change to the state file can cause the Platform to call `loadState()` again.
+For example, this can happen after a project file is updated from version control.
+The component must apply the new state to its UI and related runtime objects.
 
 ## Using `PropertiesComponent` for Simple Non-Roamable Persistence
 
@@ -624,7 +909,32 @@ Use `isValueSet()` only when a saved value must be distinguished from an absent 
 
 The underlying storage mechanism is an internal implementation detail.
 
-Project-level values are stored in the project’s `.idea/workspace.xml` file, while application-level values are stored in the IDE [configuration directory](https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html#config-directory).
+Project-level values are stored in the project’s <path>.idea/workspace.xml</path> file, while application-level values are stored in the IDE [configuration directory](https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html#config-directory).
+
+## Legacy Kotlin API (`SimplePersistentStateComponent`) {id="SimplePersistentStateComponent" collapsible="true"}
+
+> For plugins targeting IntelliJ Platform 2022.3 or later, prefer [`SerializablePersistentStateComponent`](#SerializablePersistentStateComponent).
+>
+{style="note"}
+
+[`SimplePersistentStateComponent`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/SimplePersistentStateComponent.kt) uses a mutable Kotlin state class that extends [`BaseState`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/BaseState.kt).
+Use the [property delegates](https://kotlinlang.org/docs/delegated-properties.html) provided by `BaseState` to declare properties with default values and track changes made through their setters.
+
+For properties declared with `stringSet()`, `treeSet()`, or `linkedMap()`, call `BaseState.incrementModificationCount()` after each in-place change to the collection.
+The `list()` and `map()` delegates track changes such as adding or removing entries,
+but you still need to call `incrementModificationCount()` if you modify a list element or a map key or value in place.
+
+Example:
+
+```kotlin
+@Service
+@State(...)
+class MySettings : SimplePersistentStateComponent<MySettings.State>(State()) {
+  class State : BaseState() {
+    var value by string("default value")
+  }
+}
+```
 
 ## Legacy API (`JDOMExternalizable`) {collapsible="true"}
 
@@ -638,3 +948,14 @@ Components save their state in the following files:
 - Project-level: project (<path>.ipr</path>) file.
   However, if the workspace option in the <path>[plugin.xml](plugin_configuration_file.md)</path> file is set to `true`, then the workspace (<path>.iws</path>) file is used instead.
 - Module-level: module (<path>.iml</path>) file.
+
+## Typical Storage Locations
+
+| Storage | Typical use | VCS recommendation |
+|---|---|---|
+| <path>workspace.xml</path> (`StoragePathMacros.WORKSPACE_FILE`) | Personal settings for a single project. | Do not track. |
+| `StoragePathMacros.CACHE_FILE` | Data that is safe to delete and regenerate. Project-level caches are stored outside the project directory, and application-level caches are stored outside the IDE configuration directory. | Do not track. |
+| <path>misc.xml</path> | Default storage for project-level settings in directory-based projects when no explicit storage is configured. It can contain settings from multiple plugins, so prefer a [dedicated file](#defining-the-storage-location) for your plugin. | Tracking is optional if the file contains only shared project settings. Do not track it if it contains user-specific or machine-specific values. |
+| <path>other.xml</path> (`StoragePathMacros.NON_ROAMABLE_FILE`) | Deprecated storage for [non-roaming](roaming_settings.md#roaming-types) application-level settings. | N/A |
+
+For guidance on which project files to track, see [Share project settings through VCS](https://www.jetbrains.com/help/idea/configure-project-settings.html#share-project-through-vcs) in the IntelliJ IDEA documentation.

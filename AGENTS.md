@@ -41,7 +41,8 @@ Verify API claims in a local checkout of the IntelliJ Platform sources if availa
   git -C "$INTELLIJ_COMMUNITY_PATH" show <tag>:./platform/core-api/src/com/intellij/openapi/application/ReadAction.java
   git -C "$INTELLIJ_COMMUNITY_PATH" grep -n 'ReadAction' <tag>
   ```
-  If the tag is not available locally, use the major version branch, for example, `263`, or the current checkout, and tell the user which one was used.
+  The local git configuration can store tags under a different name, so find the tag with `git tag -l '*<tag>'`.
+  If the tag is not available locally, use the major version branch, for example, `263` or `origin/263`, or the current checkout, and tell the user which one was used.
 - The checkout is read-only: do not check out, fetch, pull, or modify anything in it without asking the user.
 - In the IntelliJ monorepo, only the `community` directory is public.
   Never link to, quote, or describe code outside it.

@@ -55,10 +55,10 @@ and register it in <include from="snippets.topic" element-id="ep"><var name="ep"
 ### Declarative Inlay Hints Provider
 <primary-label ref="2023.1"/>
 
-Declarative inlay hints are **inline** textual inlays that can hold expandable list of clickable items.
-Please note this API has limited presentation customization possibilities due to its UI-independent design, which allows utilizing it by different frontend technologies (not only in Swing).
+Declarative inlay hints are **inline** textual inlays that can hold an expandable list of clickable items.
+This API has limited presentation customization possibilities due to its UI-independent design, which allows utilizing it by different frontend technologies (not only in Swing).
 
-To provide declarative inlay hints implement declarative
+To provide declarative inlay hints, implement declarative
 [`InlayHintsProvider`](%gh-ic%/platform/lang-api/src/com/intellij/codeInsight/hints/declarative/InlayHintsProvider.kt)
 and register it in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.codeInsight.declarativeInlayProvider"/></include>.
 See the API documentation for the details.
@@ -93,7 +93,7 @@ Hints displayed in the preview panel are defined with the dedicated markup:
 </tab>
 </tabs>
 
-**Examples**:
+**Examples:**
 - [`inlayProviders/java.implicit.types/preview.java`](%gh-ic%/java/java-impl/resources/inlayProviders/java.implicit.types/preview.java)
 - [`inlayProviders/groovy.lambda.parameter.inlay.provider/preview.groovy`](%gh-ic%/plugins/groovy/resources/inlayProviders/groovy.lambda.parameter.inlay.provider/preview.groovy)
 
@@ -127,13 +127,13 @@ The `groupId` must match the value specified in the implementation of the `CodeV
 The `groupName` is the name shown in the code vision group, and the `description` will be visible in the right details panel.
 
 Code vision preview is available under <ui-path>Settings | Editor | Inlay Hints | Code vision</ui-path>.
-In case if multiple preview examples in different languages are provided for an existing code vision provider, IDE will choose the most important from its point of view.
+If multiple preview examples in different languages are provided for an existing code vision provider, the IDE chooses the most relevant one.
 For example, IntelliJ IDEA will use Java preview, PhpStorm will use PHP preview, etc.
 
 To provide a preview example for a custom code vision provider:
-1. Create a <path>codeVisionProviders/\$model_id\$/preview.\$ext\$</path> file, for example, <path>codeVisionProviders/vcs.code.vision/preview.java</path>.
+1. Create a <path>codeVisionProviders/\$modelId\$/preview.\$ext\$</path> file, for example, <path>codeVisionProviders/vcs.code.vision/preview.java</path>.
    The <path>\$modelId\$</path> must match the `groupId` of `CodeVisionGroupSettingProvider` and `modelId` (see 2.).
-2. Register an `com.intellij.codeInsight.codeVisionSettingsPreviewLanguage`, which specifies the preview `language` and `modelId`.
+2. Register the preview in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.codeInsight.codeVisionSettingsPreviewLanguage"/></include>, specifying the preview `language` and `modelId`.
 
 **Examples:**
 - [`KotlinScriptDefinitionCodeVisionProvider`](%gh-ic%/plugins/kotlin/base/scripting/scripting/src/org/jetbrains/kotlin/idea/core/script/definitions/KotlinScriptDefinitionCodeVisionProvider.kt) - shows the script definition hint.

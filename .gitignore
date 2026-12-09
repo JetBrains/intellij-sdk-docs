@@ -41,3 +41,6 @@ gradle-app.setting
 
 ### macOS
 .DS_Store
+
+### Local configuration for agents
+.sources.local

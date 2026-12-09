@@ -73,12 +73,15 @@ Text in generated content, such as wording, links, and terminology, still follow
 
 * A page covers one concept or feature and answers one question a plugin developer has, for example, "How do I provide inlay hints?".
 * Typical pages are 50–200 lines long.
-  If a page grows beyond about 400 lines, split it into child pages nested under it in <path>ijs.tree</path>.
-* Add a section to an existing page when the content only makes sense in the context of this page or is shorter than about 40 lines.
+  This is a description, not a limit.
+  When a page covers several independent topics, consider splitting it into child pages nested under it in <path>ijs.tree</path>.
+  Reference pages, such as lists of Gradle tasks or plugin descriptor elements, can be much longer.
+* Add a section to an existing page when the content only makes sense in the context of this page.
   Create a new page when the content has its own extension points or API, and readers would search for it directly.
-* For version-specific APIs, document the current approach first.
-  Put legacy approaches in a later section titled with the version, for example, `## Pre-2025.1: ...`,
-  or in tabs: `<tab title="2023.2+">` and `<tab title="Pre-2023.2">`.
+* Document the current API only.
+  Do not add information about approaches for older IntelliJ Platform versions by default.
+  When an API is replaced by a newer one, document the newer API first and move the existing content to a later section titled with the version,
+  for example, `## Pre-2025.1: ...`, or to tabs: `<tab title="2023.2+">` and `<tab title="Pre-2023.2">`.
 
 ### Page Types
 

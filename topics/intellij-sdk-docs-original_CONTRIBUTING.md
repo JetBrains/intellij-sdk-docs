@@ -109,14 +109,6 @@ A new page follows this skeleton (see [](sdk_style.md#page-format) for details):
 
 <link-summary>One sentence describing what the page covers.</link-summary>
 
-<tldr>
-
-**Reference**: [](related_page.md)
-
-**Code**: [`SomeClass`](%gh-ic%/platform/.../SomeClass.kt)
-
-</tldr>
-
 Introductory text without a heading: what the feature is and when a plugin needs it.
 
 ## Implementation
@@ -125,6 +117,8 @@ To provide X, implement [`XProvider`](%gh-ic%/platform/.../XProvider.kt)
 and register it in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.xProvider"/></include>.
 ```
 {ignore-vars="true"}
+
+Add a `<tldr>` block with [highlighted links](sdk_style.md#highlighted-links) below the `<link-summary>` only if the page has such links.
 
 ## Updating Related Files
 

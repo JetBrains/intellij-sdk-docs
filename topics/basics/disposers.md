@@ -5,11 +5,11 @@
 <link-summary>Cleaning up resources on plugin components' lifetime expiration.</link-summary>
 
 The IntelliJ Platform's [`Disposer`](%gh-ic%/platform/util/src/com/intellij/openapi/util/Disposer.java) facilitates resource cleanup.
-If a subsystem keeps a set of resources alive coincidently with a parent object's lifetime, the subsystem's resources should be registered with the `Disposer` to be released before or at the same time as the parent object.
+If a subsystem keeps a set of resources alive for the lifetime of a parent object, the subsystem's resources should be registered with the `Disposer` to be released before or at the same time as the parent object.
 
 Listeners are the most common resource type managed by `Disposer`, but there are other possible types:
-* File handles, and database connections,
-* Caches and other significant data structures.
+* File handles and database connections
+* Caches and other significant data structures
 
 The `Disposer` is a singleton that manages a tree of [`Disposable`](%gh-ic%/platform/util/src/com/intellij/openapi/Disposable.java) instances.
 A `Disposable` is an interface for any object providing a `Disposable.dispose()` method to release heavyweight resources after a specific lifetime.
@@ -143,7 +143,7 @@ Use the following guidelines to choose the correct parent:
 {style="warning" title="Plugin disposable leaks"}
 
 The `Disposer` API flexibility means that if the parent instance is chosen unwisely, the child may consume resources for longer than required.
-Continuing to use resources when they are no longer needed can be a severe source of contention due to leaving some zombie objects behind due to each invocation.
+Continuing to use resources when they are no longer needed can be a severe source of contention because each invocation leaves zombie objects behind.
 An additional challenge is that these kinds of issues won't be reported by the regular leak checker utilities, because technically, it's not a memory leak from the test suite perspective.
 
 For example, suppose a UI component created for a specific operation uses a project-level service as a parent disposable.
@@ -221,7 +221,7 @@ public class Foo<T> extends JBFoo implements Disposable {
 A lot of code setting up all the conditions requiring release in `dispose()` has been omitted for simplicity.
 
 Regardless, it illustrates the basic pattern, which is:
-* In this case, the parent disposable is passed into the constructor,
+* In this case, the parent disposable is passed into the constructor.
 * The `Foo` disposable is registered as a child of `parentDisposable` in the constructor.
 * The `dispose()` method consolidates the necessary release actions and will be called by the `Disposer`.
 
@@ -266,11 +266,10 @@ The following snippet represents the sort of "memory leak detected" error encoun
 
 > The first part of the callstack is unrelated to diagnosing the memory leak.
 > Instead, pay attention to the second part of the call stack, after `Caused by: java.lang.Throwable`.
->
 
 In this specific case, the IntelliJ Platform ([`CoreProgressManager`](%gh-ic%/platform/core-impl/src/com/intellij/openapi/progress/impl/CoreProgressManager.java)) started a task that contained the `DynamicWizard` code.
 In turn, that code allocated a `Project` that was never disposed by the time the application exited.
 That is a promising place to start digging.
 
 The above memory leak was ultimately caused by failing to pass a `Project` instance to a function responsible for registering it for disposal.
-Often the fix for a memory leak is as simple as understanding the memory scope of the object being allocated - usually a UI container, project, or application - and making sure a `Disposer.register()` call is made appropriately for it.
+Often the fix for a memory leak is as simple as understanding the memory scope of the object being allocated – usually a UI container, project, or application – and making sure a `Disposer.register()` call is made appropriately for it.

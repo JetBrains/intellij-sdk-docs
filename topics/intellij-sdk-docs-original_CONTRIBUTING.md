@@ -72,27 +72,31 @@ Text in generated content, such as wording, links, and terminology, still follow
 ## Scope and Granularity
 
 * A page covers one concept or feature and answers one question a plugin developer has, for example, "How do I provide inlay hints?".
-* Typical pages are 50–200 lines long.
+* Typical pages have 25–100 lines of text, not counting blank lines, code blocks, diagrams, and tables.
   This is a description, not a limit.
+  A longer page is fine when its sections build on each other, for example, [](threading_model.md).
   When a page covers several independent topics, consider splitting it into child pages nested under it in <path>ijs.tree</path>.
   Reference pages, such as lists of Gradle tasks or plugin descriptor elements, can be much longer.
 * Add a section to an existing page when the content only makes sense in the context of this page.
   Create a new page when the content has its own extension points or API, and readers would search for it directly.
-* Document the current API only.
-  Do not add information about approaches for older IntelliJ Platform versions by default.
+* Document the current API.
+  The current release is the one defined by `%\ijPlatformReleaseTag%` in <path>v.list</path>.
   When an API is replaced by a newer one, document the newer API first and move the existing content to a later section titled with the version,
-  for example, `## Pre-2025.1: ...`, or to tabs: `<tab title="2023.2+">` and `<tab title="Pre-2023.2">`.
+  for example, `## Pre-2026.2: ...`, or to tabs: `<tab title="2026.2+">` and `<tab title="Pre-2026.2">`.
+* Describe older approaches only for releases at most two major versions older than the current release.
+  For example, if the current release is 2026.3, describe approaches for 2026.1 and later, but not for 2025.3 and earlier.
+  This applies to new content.
+  Existing pages may keep older version-specific content where it is still useful.
 
 ### Page Types
 
 Model new pages on the following exemplars:
 
-| Type                                | Exemplar                    | Characteristics                                                                                                                                                       |
-|-------------------------------------|-----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Feature or extension point reference | [](inlay_hints.md)          | Introductory text, an _Implementation_ section with one subsection per API or extension point, and a list of examples linking to real implementations in the IntelliJ Platform. |
-| Concept or architecture             | [](background_processes.md) | Explains a platform mechanism in sections by aspect (starting, cancellation, progress). Legacy information is in a final _Pre-XXXX.X_ section.                       |
-| Tutorial step                       | [](annotator.md)            | Numbered title, `<tldr>` with _Reference_, _Code_, and _Testing_ links, shared tutorial header, and steps backed by <path>code_samples/</path>.                        |
-| Template-based guide                | [](remote_procedure_calls.md) | Walks through an external template project, linking each referenced file.                                                                                          |
+| Type                                 | Exemplars                                      | Characteristics                                                                                                                                                                                  |
+|--------------------------------------|------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Concept or architecture              | [](disposers.md), [](threading_model.md)       | Explains a platform mechanism as one connected story: the model first, then the rules and API that follow from it, and finally diagnosing problems. Diagrams illustrate behavior that is hard to describe in text. |
+| Feature or extension point reference | [](execution.md), [](inlay_hints.md)           | Introductory text and an overview of the main classes, then one section per API or extension point, with links to real implementations in the IntelliJ Platform as examples.                   |
+| Tutorial step                        | [](annotator.md)                               | Numbered title, `<tldr>` with _Reference_, _Code_, and _Testing_ links, shared tutorial header, and steps backed by <path>code_samples/</path>.                                                  |
 
 A new page follows this skeleton (see [](sdk_style.md#page-format) for details):
 

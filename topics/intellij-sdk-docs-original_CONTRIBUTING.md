@@ -66,7 +66,13 @@ Text in generated content, such as wording, links, and terminology, still follow
    Class names, method signatures, extension point names, and since-versions must match the code
    at the release tag defined by `%\ijPlatformReleaseTag%` in <path>v.list</path>.
    See [](sdk_style.md#links-to-intellij-platform-source) for linking to the sources.
-3. Prefer live code over pasted code.
+3. Document what affects plugin code.
+   For every rule, explain what it means for the plugin code: what to do or avoid, and why.
+   Do not describe a mechanism without saying how it affects the reader.
+   Do not turn implementation details, such as assertions or internal code paths, into rules for the reader unless a plugin can realistically trigger them.
+   Before using a class as an example, explain how it relates to the API the section describes.
+   Do not link to or recommend API annotated with `@ApiStatus.Internal`, also in examples; the IDE reports such links.
+4. Prefer live code over pasted code.
    If a sample in <path>code_samples/</path> demonstrates the topic, [include it](sdk_style.md#source-code) with `{src="..." include-symbol="..."}` instead of copying it.
 
 ## Scope and Granularity
@@ -119,6 +125,24 @@ and register it in <include from="snippets.topic" element-id="ep"><var name="ep"
 {ignore-vars="true"}
 
 Add a `<tldr>` block with [highlighted links](sdk_style.md#highlighted-links) below the `<link-summary>` only if the page has such links.
+
+### Page Flow
+
+Aim to write a page as one connected story that starts with the big picture and continues with the details.
+This is a goal, not a strict rule: some content, such as independent extension points, special cases, or reference material, doesn't fit into a story.
+Add such sections where they are most useful, even if they break the flow.
+
+The following practices help achieve the goal:
+
+* Start with what the feature is and why a plugin needs it.
+  Then explain the model: the key classes and how they interact.
+  Lists of available APIs and extension points, how-to sections, and special cases follow the model.
+* Order the sections so that each one builds on the previous ones.
+  Do not use a term, class, or concept before it is explained; if a section needs it, move the explanation to an earlier section.
+* Connect consecutive sections, so that the reader knows why the next section follows.
+  For example, end a list of available searches with "A plugin uses these searches in two ways:" followed by links to the sections describing them.
+  Link back to earlier sections instead of repeating their content.
+* Illustrate a model with several cooperating classes with a [diagram](sdk_style.md#diagrams).
 
 ## Updating Related Files
 

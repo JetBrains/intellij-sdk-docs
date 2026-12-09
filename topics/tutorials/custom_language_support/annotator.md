@@ -1,4 +1,4 @@
-<!-- Copyright 2000-2025 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license. -->
+<!-- Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license. -->
 
 # 7. Annotator
 
@@ -36,7 +36,7 @@ dependencies {
 
 See <path>[build.gradle.kts](%gh-sdk-samples-master%/simple_language_plugin/build.gradle.kts)</path> for the reference.
 
-Then, declare the dependency in <path>[plugin.xml](plugin_configuration_file.md)</path> (use code insight)
+Then, declare the dependency in <path>[plugin.xml](plugin_configuration_file.md)</path> (use code insight):
 
 ```xml
 <depends>com.intellij.java</depends>

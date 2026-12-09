@@ -4,7 +4,7 @@
 
 <link-summary>Run profile execution lifecycle and description of APIs used to execute processes.</link-summary>
 
-The IntelliJ Platform Execution API allows [running external processes](https://www.jetbrains.com/help/idea/running-applications.html) from within the IDE, e.g., applications, tests, servers, scripts, etc.
+The IntelliJ Platform Execution API allows [running external processes](https://www.jetbrains.com/help/idea/running-applications.html) from within the IDE, such as applications, tests, servers, or scripts.
 These processes can be run from the [editor](editors.md), [project view](project_view.md), run toolbar, or custom [actions](action_system.md).
 Executed processes can be stopped, restarted, and their output and logs can be viewed in the run console.
 It is possible to manage and persist [Run Configurations](https://www.jetbrains.com/help/idea/run-debug-configuration.html) from the UI.
@@ -59,7 +59,7 @@ ProgramRunner -r-> RunContentBuilder
 
 ### Configuration Classes
 
-[`RunProfile`](%gh-ic%/platform/execution/src/com/intellij/execution/configurations/RunProfile.java) is a base interface for things that can be executed (e.g., an application started via a `main()` method, a test or test suite, a remote debug session to a specific host, etc.).
+[`RunProfile`](%gh-ic%/platform/execution/src/com/intellij/execution/configurations/RunProfile.java) is a base interface for things that can be executed (for example, an application started via a `main()` method, a test or test suite, or a remote debug session to a specific host).
 It is responsible for building a process that is run and creates a `RunProfileState`.
 
 [`RunProfileState`](%gh-ic%/platform/execution/src/com/intellij/execution/configurations/RunProfileState.java) holds the information about the process ready to be started, like the command line, current working directory, and environment variables.
@@ -165,5 +165,5 @@ and registering it in <include from="snippets.topic" element-id="ep"><var name="
 
 ## Listening for Execution Events
 
-Implement [`ExecutionListener`](%gh-ic%/platform/execution/src/com/intellij/execution/ExecutionListener.java) and subscribe to [`ExecutionManager#EXECUTION_TOPIC`](%gh-ic%/platform/execution/src/com/intellij/execution/ExecutionManager.kt).
+Implement [`ExecutionListener`](%gh-ic%/platform/execution/src/com/intellij/execution/ExecutionListener.java) and subscribe to [`ExecutionManager.EXECUTION_TOPIC`](%gh-ic%/platform/execution/src/com/intellij/execution/ExecutionManager.kt).
 The listener allows for listening to several phases of the process execution lifecycle.

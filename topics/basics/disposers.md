@@ -27,6 +27,7 @@ Note that extensions registered in <path>[plugin.xml](plugin_configuration_file.
 If an extension requires executing some code to dispose it, define a service and put the code in its `dispose()` method or use it as a parent disposable.
 
 ## The `Disposer` Singleton
+
 The primary purpose of the [`Disposer`](%gh-ic%/platform/util/src/com/intellij/openapi/util/Disposer.java) singleton is to enforce the rule that _a child `Disposable` never outlives its parent_.
 
 The `Disposer` organizes `Disposable` objects in a tree of parent-child relationships.
@@ -171,6 +172,7 @@ Always pass a parent disposable to `MessageBus.connect(parentDisposable)`, and m
 To choose the correct parent disposable, use the guidelines from the [previous section](#choosing-a-disposable-parent).
 
 ### Determining Disposal Status
+
 Use `Disposer.isDisposed()` to check whether a `Disposable` has already been disposed.
 This check is useful, for example, for an asynchronous callback to a `Disposable` that may be disposed before the callback is executed.
 In such a case, the best strategy is usually to do nothing and return early.
@@ -181,6 +183,7 @@ In such a case, the best strategy is usually to do nothing and return early.
 {style="warning"}
 
 ### Ending a Disposable Lifecycle
+
 A plugin can manually end a `Disposable` lifecycle by calling `Disposer.dispose(Disposable)`.
 This method handles recursively disposing of all the `Disposable` child descendants as well.
 

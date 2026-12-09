@@ -77,9 +77,20 @@ If only a section is version-specific, put the label right below the section hea
 #### Highlighted Links
 
 The optional `<tldr>` tag highlights related topics and other important links before the actual content.
+Most pages do not have it.
+Place it below the `<link-summary>` for links relevant to the whole page.
+Reference pages describing many elements, such as [](plugin_configuration_file.md), can also use it at the start of individual sections.
 Links must be grouped using "**Bold Category Name**: link1, link2, \[...]" ([Example](language_and_filetype.md)).
 
-Use _Reference_ to link to other topics, _Code_ to link to code/files, _UI Guidelines_ for links to [UI Guidelines](ui_guidelines_welcome.topic), and _Product Help_ for links to [IntelliJ IDEA Help](https://www.jetbrains.com/help/idea).
+Use the following categories:
+- _Product Help_ for links to [IntelliJ IDEA Help](https://www.jetbrains.com/help/idea) describing the feature from the user's perspective.
+  This is the most common category on feature pages, for example, [](code_completion.md).
+- _UI Guidelines_ for links to [UI Guidelines](ui_guidelines_welcome.topic).
+- _Reference_ for links to related SDK topics, and _Code_ for links to source code or sample plugins.
+  Tutorial steps use both, together with _Testing_ for the corresponding test tutorial, for example, [](annotator.md).
+
+Some page groups use their own categories, for example, _Implementation_ in UI Guidelines controls pages or _Tested Functionality_ in the [](writing_tests_for_plugins.md) tutorial.
+Follow the existing pages of the group.
 
 #### Introductory Text
 

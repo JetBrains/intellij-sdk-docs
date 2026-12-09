@@ -23,6 +23,29 @@ Do not duplicate these rules here; when a rule changes, update the page above.
 - Many older pages do not follow the style guide, for example, "your" in prose, "we" that does not mean JetBrains, or "you can use X" instead of "use X".
   Do not copy these patterns from neighboring pages.
 
+## Local IntelliJ Platform Sources
+
+Verify API claims in a local checkout of the IntelliJ Platform sources if available; searching it is faster and more reliable than browsing GitHub.
+
+- The gitignored `.sources.local` file in the repository root defines the checkout location:
+  ```
+  INTELLIJ_COMMUNITY_PATH=/path/to/intellij-community
+  ```
+  If the file does not exist, ask the user once for the path to an `intellij-community` checkout or to the `community` directory of the IntelliJ monorepo, and create the file.
+  If the user has no checkout, write `INTELLIJ_COMMUNITY_PATH=none` and use GitHub instead.
+- `%gh-ic%` link paths are relative to this directory.
+- Read the code at the release tag defined by `ijPlatformReleaseTag` in `v.list` without switching branches.
+  The `./` prefix and `git -C` keep paths relative to the configured directory, also in the monorepo:
+  ```bash
+  . ./.sources.local
+  git -C "$INTELLIJ_COMMUNITY_PATH" show <tag>:./platform/core-api/src/com/intellij/openapi/application/ReadAction.java
+  git -C "$INTELLIJ_COMMUNITY_PATH" grep -n 'ReadAction' <tag>
+  ```
+  If the tag is not available locally, use the major version branch, for example, `263`, or the current checkout, and tell the user which one was used.
+- The checkout is read-only: do not check out, fetch, pull, or modify anything in it without asking the user.
+- In the IntelliJ monorepo, only the `community` directory is public.
+  Never link to, quote, or describe code outside it.
+
 ## Checks
 
 No single check is sufficient. Before finishing, do all of the following for the changed pages:

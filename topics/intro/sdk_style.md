@@ -54,6 +54,16 @@ Every page **should** provide a short excerpt (usually one sentence) using the d
 <link-summary>Defining groups of related settings.</link-summary>
 ```
 
+New pages **should** also provide a `<web-summary>` before the `<link-summary>`.
+It is used as the page description in search engine results and in the <path>llms.txt</path> file, where it is read without the context of the documentation.
+Use one or two sentences that describe what the page covers and mention IntelliJ Platform plugins:
+
+```html
+<web-summary>
+Configure and persist preferences of IntelliJ Platform plugins with the settings mechanism.
+</web-summary>
+```
+
 #### Version Label
 
 If the entire page describes a feature available since a specific version, add a `<primary-label>` below the title, referencing a label defined in <path>labels.list</path>:

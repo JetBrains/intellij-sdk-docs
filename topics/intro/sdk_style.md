@@ -313,7 +313,7 @@ Every page typically has a dedicated subdirectory within root <path>/images</pat
 Images are referenced by their file name only, so the file name must be unique across the whole <path>/images</path> directory.
 
 Images in this documentation are generally screenshots.
-For consistency, images should be 296, 460, or 706 pixels wide.
+Full-width screenshots should preferably be 706 pixels wide (1412 pixels at 144 DPI), which matches the width of code blocks.
 The preferred image format is PNG at a resolution of 144 DPI.
 A resolution of 72 DPI is acceptable but may look blurry on high-resolution monitors.
 

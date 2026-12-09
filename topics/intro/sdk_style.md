@@ -209,8 +209,10 @@ If an API exists only on the `master` branch and is not released yet, use the `%
     * Note the use of \`\` characters surrounding the class name in the link.
     * When linking to an API in this manner, the FQN isn't necessary in the link.
     * No file extension (*.java, *.kt, *.py, etc.) is used by convention.
-    * Be judicious when using such links.
-      Generally, only one link is needed for a given file on a documentation page.
+    * Link a class on its first mention in each section (a `##` or `###` heading), so that readers who jump to the section find the link.
+      Do not link later mentions in the same section.
+      Tables listing classes link every class.
+    * When the first mention is a method call, link the whole call: `[`\`Foo.bar()\``](%\gh-ic%/...)`{disable-links}.
 
 ### Guidelines for Highlighting Syntax
 
@@ -287,6 +289,15 @@ Use `&#124;` instead of `|` to prevent escaping problems for `<ui-path>` element
 
 Use `<p>Line 1</p><p>Line 2</p>` for multi-line content in a cell.
 
+### Lists
+
+Use a bullet list for enumerations of parts, steps, options, or ways of doing something, and introduce it with a sentence ending with a colon.
+Keep only short lists of examples inline, for example, "such as code completion, inspections, or intentions".
+
+Use definition lists (a term followed by a line starting with `: `) only on reference pages describing attributes, properties, or elements,
+for example, [](plugin_configuration_file.md).
+To introduce classes, write a paragraph for each class, and describe their methods in a bullet list.
+
 ### Notes and Callouts
 
 Notes and callouts can be specified using the blockquote syntax.
@@ -310,6 +321,7 @@ The styles available for callouts are:
 * `note`—Information that is important for the reader to understand.
   This callout is reserved for essential points and concepts.
 * `warning`—Information that is critical for the user to understand to prevent failures or errors.
+  For example, a deprecated or inefficient way of using an API that readers are likely to try.
 
 Complex callouts can also specify the `title` attribute:
 
@@ -381,6 +393,16 @@ For **SVG** images, use this notation:
 </tab>
 
 </tabs>
+
+### Diagrams
+
+Use [code blocks](#source-code) with the `plantuml` language for diagrams, so that they can be edited in the repository:
+
+* A class diagram for the key classes of an API and their relations, for example, in [](execution.md).
+* A sequence diagram for the interaction of objects at runtime.
+
+Set `skinparam DefaultFontName JetBrains Sans` and `skinparam DefaultFontSize 14`.
+In class diagrams, add `hide empty members` and `hide circle`.
 
 ### Voice
 

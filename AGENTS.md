@@ -59,5 +59,6 @@ No single check is sufficient. Before finishing, do all of the following for the
    Ignore `WrsUnresolvedReferenceInspection` errors for `{src="..."}` paths that contain a `/`: the IDE plugin does not resolve such paths against the `code_samples` snippets folder, while the documentation build does, and the script verifies that these files exist.
    If no IDE tools are available, tell the user that the editor checks were not run.
 3. Review the changed text against `sdk_style.md`.
+   For new or rewritten pages, also reread the page from top to bottom and check it against the "Page Flow" recommendations in `topics/intellij-sdk-docs-original_CONTRIBUTING.md`.
 
 The documentation build on the server runs additional checks. Problems it reports must be fixed too.

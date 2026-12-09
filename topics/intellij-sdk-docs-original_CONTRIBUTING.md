@@ -105,6 +105,8 @@ A new page follows this skeleton (see [](sdk_style.md#page-format) for details):
 
 # Concise Page Title
 
+<web-summary>One or two sentences for search engines and llms.txt describing what the page covers in the context of IntelliJ Platform plugins.</web-summary>
+
 <link-summary>One sentence describing what the page covers.</link-summary>
 
 <tldr>

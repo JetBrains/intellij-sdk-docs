@@ -150,10 +150,9 @@
       <toc-element topic="run_configurations.md" accepts-web-file-names="run-configuration-management.html"/>
       <toc-element topic="run_configurations_tutorial.md"/>
     </toc-element>
-    <toc-element topic="vcs_integration_for_plugins.md">
-      <!--<toc-element toc-title="Diff"/>--> <!--TODO-->
-      <!--<toc-element toc-title="Local History"/>--> <!--TODO-->
-    </toc-element>
+    <toc-element topic="diff.md"/>
+    <toc-element topic="local_history.md"/>
+    <toc-element topic="vcs_integration_for_plugins.md"/>
     <!--<toc-element toc-title="Tasks and Contexts"/>--> <!--TODO-->
     <toc-element topic="internationalization.md">
       <toc-element topic="providing_translations.md" accepts-web-file-names="localization-guide.html"/>

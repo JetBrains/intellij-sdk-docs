@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license. -->
+<!-- Copyright 2000-2026 JetBrains s.r.o. and contributors.
+Use of this source code is governed by the Apache 2.0 license. -->
 
 <!DOCTYPE instance-profile
         SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
@@ -45,7 +46,8 @@
       <toc-element topic="plugin_signing.md"/>
       <toc-element topic="publishing_plugin.md" accepts-web-file-names="deployment.html"/>
     </toc-element>
-    <toc-element topic="split_mode_and_remote_development.md" accepts-web-file-names="split-mode-for-remote-development.html">
+    <toc-element topic="split_mode_and_remote_development.md"
+                 accepts-web-file-names="split-mode-for-remote-development.html">
       <toc-element topic="modular_plugins.md"/>
       <toc-element topic="split_mode_feature_development.md"/>
       <toc-element topic="remote_procedure_calls.md"/>
@@ -167,7 +169,8 @@
         <toc-element topic="project_wizards_intro.md">
           <toc-element topic="new_project_wizard.md"/>
           <toc-element topic="legacy_project_wizard.md">
-            <toc-element topic="intro_project_wizard.md" accepts-web-file-names="project_wizard.html,project-wizard.html">
+            <toc-element topic="intro_project_wizard.md"
+                         accepts-web-file-names="project_wizard.html,project-wizard.html">
               <toc-element topic="adding_new_steps.md"/>
               <toc-element topic="module_types.md"/>
             </toc-element>

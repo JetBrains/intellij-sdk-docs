@@ -12,6 +12,12 @@ See [GitHub Changelog](https://github.com/JetBrains/intellij-sdk-docs/commits/ma
 
 ## 2026
 
+### December
+{#december-26}
+
+Queries and Query Executors
+: Add a new page about [](queries_and_query_executors.md) describing how to run searches like `ReferencesSearch` and contribute search results with query executors.
+
 ### November
 {#november-26}
 

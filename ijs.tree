@@ -90,7 +90,7 @@
         <toc-element topic="debounced_updates.md"/>
       </toc-element>
       <toc-element topic="messaging_infrastructure.md"/>
-      <!--<toc-element toc-title="Queries and Query Executors"/>--><!--TODO-->
+      <toc-element topic="queries_and_query_executors.md"/>
     </toc-element>
     <toc-element topic="ide_infrastructure.md">
       <toc-element topic="error_reporting.md"/>

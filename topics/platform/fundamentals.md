@@ -11,3 +11,4 @@ This section describes the low-level fundamental building blocks of the IntelliJ
 * [Disposers](disposers.md) - managing object lifetimes and resource cleanup
 * [Threading models](threading_model.md)
 * [Messaging](messaging_infrastructure.md)
+* [Queries and query executors](queries_and_query_executors.md) - running searches and contributing search results

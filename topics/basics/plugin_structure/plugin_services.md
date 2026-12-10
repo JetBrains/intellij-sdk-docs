@@ -295,6 +295,7 @@ Registration in <path>plugin.xml</path>:
 > **Never** acquire service instances prematurely or store them in fields for later use.
 > Instead, **always** obtain service instances directly and **only** at the location where they're needed.
 > Failing to do so will lead to unexpected exceptions and severe consequences for the plugin's functionality.
+> See [](component_model.md#getting-objects-on-demand) for the reasons.
 >
 > Such problems are highlighted via inspections (2023.3):
 > - <control>Plugin DevKit | Code | Application service assigned to a static final field or immutable property</control>

@@ -75,7 +75,7 @@ Use of this source code is governed by the Apache 2.0 license. -->
   </toc-element>
   <toc-element toc-title="Base Platform">
     <toc-element topic="fundamentals.md" accepts-web-file-names="reference_guide.html,architectural_overview.html">
-      <!--<toc-element toc-title="Component Model"/>--> <!--TODO-->
+      <toc-element topic="component_model.md"/>
       <toc-element topic="disposers.md"/>
       <toc-element topic="threading_model.md" accepts-web-file-names="general-threading-rules.html">
         <toc-element topic="kotlin_coroutines.md">

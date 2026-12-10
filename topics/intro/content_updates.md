@@ -15,6 +15,9 @@ See [GitHub Changelog](https://github.com/JetBrains/intellij-sdk-docs/commits/ma
 ### December
 {#december-26}
 
+Component Model
+: Add a new page about the [](component_model.md) describing the application, project, and module containers, how they create and provide services, extensions, and listeners, and when they dispose them.
+
 Queries and Query Executors
 : Add a new page about [](queries_and_query_executors.md) describing how to run searches like `ReferencesSearch` and contribute search results with query executors.
 

@@ -6,8 +6,7 @@
 
 This section describes the low-level fundamental building blocks of the IntelliJ Platform:
 
-* The component model - how the application is hosted and composed.
-  Lifetime and dependency management.
+* [Component model](component_model.md) - how the application, project, and module containers create, provide, and dispose services, extensions, and listeners
 * [Disposers](disposers.md) - managing object lifetimes and resource cleanup
 * [Threading models](threading_model.md)
 * [Messaging](messaging_infrastructure.md)

@@ -240,6 +240,9 @@ Use `<include from="snippets.topic" element-id="epLink"><var name="ep" value="co
 
 - <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.annotator"/></include>
 
+Never start a line with the `ep` or `epLink` snippet, as it breaks the layout of the rendered paragraph.
+Keep the `<include>` tag on the same line as the text before it, even if the line gets long.
+
 #### XML
 
 For XML elements, use the tag notation with syntax highlighting: `<idea-version>`.

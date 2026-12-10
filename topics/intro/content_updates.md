@@ -18,6 +18,10 @@ See [GitHub Changelog](https://github.com/JetBrains/intellij-sdk-docs/commits/ma
 Queries and Query Executors
 : Add a new page about [](queries_and_query_executors.md) describing how to run searches like `ReferencesSearch` and contribute search results with query executors.
 
+Minor Changes and Additions
+:
+- Update the [](vcs_integration_for_plugins.md) page: add diagrams of the key classes and the local changes refresh, list the providers returned by `AbstractVcs`, describe the `com.intellij.vcs` extension point attributes and the extension points for unversioned and ignored files, and fix outdated API references.
+
 ### November
 {#november-26}
 

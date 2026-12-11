@@ -34,6 +34,10 @@ In the following, plugin authors can learn the requirements for intention previe
 >
 {style="note"}
 
+> Intentions and quick fixes implemented with the [](mod_command.md) API get a preview built from the resulting command and usually don't need to implement `generatePreview()`.
+>
+{style="tip"}
+
 The entry point for previews is `generatePreview()` available in
 [`IntentionAction`](%gh-ic%/platform/analysis-api/src/com/intellij/codeInsight/intention/IntentionAction.java)
 and

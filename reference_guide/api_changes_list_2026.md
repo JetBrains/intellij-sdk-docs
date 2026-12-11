@@ -233,6 +233,10 @@ This shouldn't affect binary compatibility, but an explicit dependency should be
 In 2026.2, these plugins were shipped with IDs following the `intellij.<name>.plugin` scheme (for example, `intellij.bookmarks.plugin`).
 Starting from 2026.3, the plugins use the IDs listed above, and the old IDs are kept as plugin aliases for backward compatibility.
 
+`com.intellij.codeInspection.LocalQuickFix.from(ModCommandAction, boolean)` method removed
+: Override `ModCommandAction.availableInBatchMode()` to exclude the action from batch mode and use `LocalQuickFix.from(ModCommandAction)` instead.
+See [](mod_command.md#batch-mode) for details.
+
 #### JCEF 2026.2
 
 A plugin that uses the [embedded browser (JCEF)](embedded_browser_jcef.md) API must now declare an explicit dependency on the bundled *Web Browser (JCEF)* plugin.

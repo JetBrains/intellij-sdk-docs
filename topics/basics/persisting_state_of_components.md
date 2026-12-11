@@ -63,7 +63,7 @@ Optionally, consider the following aspects:
 
 The service registration determines whether the component persists settings at the application level or separately for each project.
 
-For [light services](plugin_services.md#light-services), the `@Service` annotation determines the scope:
+For [light services](plugin_services.md#light-services), the [`@Service`](%gh-ic%/platform/core-api/src/com/intellij/openapi/components/Service.java) annotation determines the scope:
 
 - Use `@Service(Service.Level.PROJECT)` for project-level settings.
 - Use `@Service` or `@Service(Service.Level.APP)` for application-level settings.

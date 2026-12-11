@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE, DO NOT EDIT -->
 <!-- This file is generated with the SDK Docs Authoring Tools plugin ('Generate SDK Docs EP Lists' action) -->
-<!-- Revision: 3a77aa4f2f0f4341b4c7471e5b66ab133272ea28 -->
+<!-- Revision: c7f850f9970877c49891571e11c3f23642905163 -->
 
 <!--
 EP List Directories:
@@ -12,7 +12,7 @@ EP List Directories:
 
 <snippet id="content">
 
-135 Extension Points and 37 Listeners
+137 Extension Points and 37 Listeners
 
 <include from="snippets.topic" element-id="ep_list_legend"/>
 
@@ -100,7 +100,6 @@ EP List Directories:
 | Extension Point | Implementation |
 |-----------------|----------------|
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.googleapis.googleApiKeyProvider"/></include> | [`GoogleApiKeyProvider`](%gh-ij-android%/android-common/src/com/android/tools/idea/googleapis/GoogleApiKeyProvider.kt) |
-| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.login.googleLoginCredentialProvider"/></include> | [`GoogleLoginCredentialProvider`](%gh-ij-android%/android-common/src/com/android/tools/idea/login/GoogleLoginCredentialProvider.kt) |
 {sticky-header="true"}
 
 ### android-editing-metrics.xml
@@ -454,6 +453,9 @@ EP List Directories:
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.model.mergedManifestInfoToken"/></include> ![Non-Dynamic][non-dynamic] | [`MergedManifestInfoToken`](%gh-ij-android%/project-system/src/com/android/tools/idea/model/MergedManifestInfoToken.java) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.projectsystem.ApplicationProjectContextProvider"/></include> | [`ApplicationProjectContextProvider`](%gh-ij-android%/project-system/src/com/android/tools/idea/projectsystem/ApplicationProjectContext.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.projectsystem.androidIconProviderProjectToken"/></include> ![Non-Dynamic][non-dynamic] | [`AndroidIconProviderProjectToken`](%gh-ij-android%/project-system/src/com/android/tools/idea/projectsystem/AndroidIconProviderProjectToken.kt) |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.projectsystem.androidShowStructureSettingsActionToken"/></include> ![Non-Dynamic][non-dynamic] | [`AndroidShowStructureSettingsActionToken`](%gh-ij-android%/project-system/src/com/android/tools/idea/projectsystem/AndroidShowStructureSettingsActionToken.kt) |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.projectsystem.buildApkActionToken"/></include> ![Non-Dynamic][non-dynamic] | [`BuildApkActionToken`](%gh-ij-android%/project-system/src/com/android/tools/idea/projectsystem/BuildApkActionToken.kt) |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.projectsystem.buildBundleActionToken"/></include> ![Non-Dynamic][non-dynamic] | [`BuildBundleActionToken`](%gh-ij-android%/project-system/src/com/android/tools/idea/projectsystem/BuildBundleActionToken.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.projectsystem.dynamicAppFeatureOnFeatureToken"/></include> ![Non-Dynamic][non-dynamic] | [`DynamicAppFeatureOnFeatureToken`](%gh-ij-android%/project-system/src/com/android/tools/idea/projectsystem/DynamicAppFeatureOnFeatureToken.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.projectsystem.findDependenciesWithResourcesToken"/></include> ![Non-Dynamic][non-dynamic] | [`FindDependenciesWithResourcesToken`](%gh-ij-android%/project-system/src/com/android/tools/idea/projectsystem/FindDependenciesWithResourcesToken.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.android.tools.idea.projectsystem.libraryDependenciesTroubleInfoCollectorToken"/></include> ![Non-Dynamic][non-dynamic] | [`LibraryDependenciesTroubleInfoCollectorToken`](%gh-ij-android%/project-system/src/com/android/tools/idea/projectsystem/LibraryDependenciesTroubleInfoCollectorToken.kt) |

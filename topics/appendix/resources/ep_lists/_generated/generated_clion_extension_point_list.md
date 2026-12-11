@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE, DO NOT EDIT -->
 <!-- This file is generated with the SDK Docs Authoring Tools plugin ('Generate SDK Docs EP Lists' action) -->
-<!-- Revision: 3a77aa4f2f0f4341b4c7471e5b66ab133272ea28 -->
+<!-- Revision: c7f850f9970877c49891571e11c3f23642905163 -->
 
 <!--
 EP List Directories:
@@ -12,7 +12,7 @@ EP List Directories:
 
 <snippet id="content">
 
-187 Extension Points and 51 Listeners
+192 Extension Points and 51 Listeners
 
 <include from="snippets.topic" element-id="ep_list_legend"/>
 
@@ -192,6 +192,7 @@ EP List Directories:
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.debugger.imageViewerProvider"/></include> | `CidrImageViewerProvider` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.debugger.languageSupport"/></include> | `CidrDebuggerLanguageSupport` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.debugger.lineBreakpointFileTypesProvider"/></include> | `CidrLineBreakpointFileTypesProvider` |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.debugger.lineBreakpointPlacementFilter"/></include> | `CidrLineBreakpointPlacementFilter` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.debugger.localVariablesFilterHandler"/></include> | `LocalVariablesFilterHandler` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.debugger.modulesHandler"/></include> ![Experimental][experimental] | `CidrDebuggerModulesHandler` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.debugger.nativeSelfProfilerPathProvider"/></include> | `NativeSelfProfilerPathProvider` |
@@ -269,10 +270,13 @@ EP List Directories:
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.lang.headerSearchRootFactory"/></include> | `HeadersSearchRootFactory` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.lang.resolveConfigurationSelector"/></include> | `OCResolveConfigurationSelector` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.additionalProjectSourcesContributor"/></include> | `CidrAdditionalProjectSourcesContributor` |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.deepProjectScanDisabler"/></include> ![Internal][internal] | `OCDeepProjectScanDisabler` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.deserializingVetoCondition"/></include> | `OCWorkspaceDeserializingVetoCondition` |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.fallbackConfigDisabler"/></include> ![Internal][internal] | `OCFallbackConfigDisabler` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.msvcPchHelper"/></include> | `OCMsvcPchHelper` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.ocWorkspaceStorageCustomizer"/></include> ![Internal][internal] | `OCWorkspaceStorageCustomizer` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.resolveConfigurationChooser"/></include> ![Internal][internal] | `OCResolveConfigurationChooser` |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.resolveConfigurationDisplayNameProvider"/></include> ![Internal][internal] | `OCResolveConfigurationDisplayNameProvider` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.runAfterOCWorkspaceIsInitialized"/></include> ![Non-Dynamic][non-dynamic] | `RunAfterOCWorkspaceIsInitialized` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.runAfterOCWorkspaceIsLoaded"/></include> ![Non-Dynamic][non-dynamic] | `RunAfterOCWorkspaceIsLoaded` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.projectModel.supportedFileChecker"/></include> ![Non-Dynamic][non-dynamic] | `OCSupportedFileChecker` |
@@ -361,6 +365,13 @@ EP List Directories:
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.project.notifications.editorNotificationWarningProvider"/></include> | `EditorNotificationWarningProvider` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.project.popup.projectFixesProvider"/></include> | `ProjectFixesProvider` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="cidr.project.widget.widgetStatusProvider"/></include> | `WidgetStatusProvider` |
+{sticky-header="true"}
+
+### intellij.clion.qnx.core.xml
+
+| Extension Point | Implementation |
+|-----------------|----------------|
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.clion.qnx.projectModelSupport"/></include> ![Internal][internal] | `QnxProjectModelSupport` |
 {sticky-header="true"}
 
 ### intellij.clion.radler.core.xml

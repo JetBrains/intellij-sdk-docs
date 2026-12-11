@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE, DO NOT EDIT -->
 <!-- This file is generated with the SDK Docs Authoring Tools plugin ('Generate SDK Docs EP Lists' action) -->
-<!-- Revision: 3a77aa4f2f0f4341b4c7471e5b66ab133272ea28 -->
+<!-- Revision: c7f850f9970877c49891571e11c3f23642905163 -->
 
 <!--
 EP List Directories:
@@ -15,7 +15,7 @@ EP List Directories:
 
 <snippet id="content">
 
-100 Extension Points and 5 Listeners
+101 Extension Points and 6 Listeners
 
 <include from="snippets.topic" element-id="ep_list_legend"/>
 
@@ -26,6 +26,7 @@ EP List Directories:
 | Topic | Listener |
 |-------|----------|
 | [`JestConsoleProperties#COVERAGE_CONFIG_TOPIC`](https://jb.gg/ipe/listeners?topics=com.intellij.javascript.jest.JestCoverageConfigListener)  ![Project-Level][project-level] | `JestCoverageConfigListener` |
+| [`NodeModulesPackageJsonListener#TOPIC`](https://jb.gg/ipe/listeners?topics=com.intellij.javascript.nodejs.library.nodeModulesDir.NodeModulesPackageJsonListener)  ![Project-Level][project-level] | `NodeModulesPackageJsonListener` |
 | [`PackageJsonFileManager#CHANGES_TOPIC`](https://jb.gg/ipe/listeners?topics=com.intellij.javascript.nodejs.packageJson.PackageJsonFileManager.PackageJsonChangesListener)  ![Project-Level][project-level] | `PackageJsonChangesListener` |
 | [`VitestConsoleProperties#COVERAGE_CONFIG_TOPIC`](https://jb.gg/ipe/listeners?topics=com.intellij.javascript.testing.vitest.VitestCoverageConfigListener)  ![Project-Level][project-level] | `VitestCoverageConfigListener` |
 | [`JSLibraryManager#TOPIC`](https://jb.gg/ipe/listeners?topics=com.intellij.lang.javascript.library.JSLibraryManager.JSLibraryManagerChangeListener)  ![Project-Level][project-level] | `JSLibraryManagerChangeListener` |
@@ -144,6 +145,7 @@ EP List Directories:
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.javascript.rename.extension"/></include> | `JSRenameExtension` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.jsbtFileManagerProvider"/></include> | `JsbtFileManagerProvider` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.jsbtService"/></include> | `JsbtApplicationService` |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.typescript.go.contentMappedFileSupport"/></include> ![Project-Level][project-level] | `TypeScriptGoContentMappedFileSupport` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.typescript.kolar.transpiler"/></include> ![Project-Level][project-level] | `KolarTranspiler` |
 {sticky-header="true"}
 

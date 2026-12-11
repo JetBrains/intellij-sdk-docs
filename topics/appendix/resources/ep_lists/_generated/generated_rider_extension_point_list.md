@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE, DO NOT EDIT -->
 <!-- This file is generated with the SDK Docs Authoring Tools plugin ('Generate SDK Docs EP Lists' action) -->
-<!-- Revision: 3a77aa4f2f0f4341b4c7471e5b66ab133272ea28 -->
+<!-- Revision: c7f850f9970877c49891571e11c3f23642905163 -->
 
 <!--
 EP List Directories:
@@ -12,7 +12,7 @@ EP List Directories:
 
 <snippet id="content">
 
-176 Extension Points and 11 Listeners
+177 Extension Points and 11 Listeners
 
 <include from="snippets.topic" element-id="ep_list_legend"/>
 
@@ -123,6 +123,7 @@ EP List Directories:
 
 | Extension Point | Implementation |
 |-----------------|----------------|
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.rider.agentSetupRowProvider"/></include> ![Internal][internal] | `AgentSetupRowProvider` |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.rider.agentSetupSkillsProvider"/></include> | `AgentSetupSkillsProvider` |
 {sticky-header="true"}
 

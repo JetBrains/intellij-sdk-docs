@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE, DO NOT EDIT -->
 <!-- This file is generated with the SDK Docs Authoring Tools plugin ('Generate SDK Docs EP Lists' action) -->
-<!-- Revision: 3a77aa4f2f0f4341b4c7471e5b66ab133272ea28 -->
+<!-- Revision: c7f850f9970877c49891571e11c3f23642905163 -->
 
 <!--
 EP List Directories:
@@ -18,7 +18,7 @@ There must be no top-level "Listeners" group, adjust com.jetbrains.sdk.tool.anal
 
 <snippet id="content">
 
-708 Extension Points and 86 Listeners
+711 Extension Points and 86 Listeners
 
 <include from="snippets.topic" element-id="ep_list_legend"/>
 
@@ -278,6 +278,7 @@ There must be no top-level "Listeners" group, adjust com.jetbrains.sdk.tool.anal
 |-----------------|----------------|
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.startupWizardPages"/></include> | [`StartupWizardService`](%gh-ic%/plugins/ide-startup/importSettings/src/com/intellij/ide/startup/importSettings/data/StartupWizardService.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.transferSettings.externalProjectImportChecker"/></include> | [`ExternalProjectImportChecker`](%gh-ic%/plugins/ide-startup/importSettings/src/com/intellij/ide/startup/importSettings/transfer/ExternalProjectImportChecker.kt) |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.transferSettings.partialImportPerformer"/></include> ![Internal][internal] | [`PartialImportPerformer`](%gh-ic%/plugins/ide-startup/importSettings/src/com/intellij/ide/startup/importSettings/transfer/backend/providers/PartialImportPerformers.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.transferSettings.thirdPartyProductSettingItem"/></include> | [`ThirdPartyProductSettingItemProvider`](%gh-ic%/plugins/ide-startup/importSettings/src/com/intellij/ide/startup/importSettings/transfer/ThirdPartyProductSettingItemProvider.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.transferSettings.thirdPartyProductSettingsTransfer"/></include> | [`ThirdPartyProductSettingsTransfer`](%gh-ic%/plugins/ide-startup/importSettings/src/com/intellij/ide/startup/importSettings/transfer/ThirdPartyProductSettingsTransfer.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.transferSettings.vscode.pluginMapping"/></include> | [`VSCodePluginMapping`](%gh-ic%/plugins/ide-startup/importSettings/src/com/intellij/ide/startup/importSettings/transfer/backend/providers/vscode/mappings/PluginMappings.kt) |
@@ -1126,7 +1127,7 @@ There must be no top-level "Listeners" group, adjust com.jetbrains.sdk.tool.anal
 
 | Extension Point | Implementation |
 |-----------------|----------------|
-| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.java.class.action.suppressor"/></include> ![Internal][internal] | [`JavaClassActionSuppressor`](%gh-ic%/java/java-impl/src/com/intellij/ide/actions/JavaClassActionSuppressor.java) |
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.java.createClassActionAvailabilityOverride"/></include> ![Internal][internal] | [`CreateJavaClassActionAvailabilityOverride`](%gh-ic%/java/java-impl/src/com/intellij/ide/actions/CreateJavaClassActionAvailabilityOverride.kt) |
 {sticky-header="true"}
 
 ### JavaCodeServerHighlighting.xml
@@ -1418,6 +1419,7 @@ There must be no top-level "Listeners" group, adjust com.jetbrains.sdk.tool.anal
 
 | Extension Point | Implementation |
 |-----------------|----------------|
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="org.jetbrains.kotlin.btaKotlinCompilerReferenceIndexApplicabilityProvider"/></include> ![Internal][internal] | [`BtaKotlinCompilerReferenceIndexApplicabilityProvider`](%gh-ic%/plugins/kotlin/compiler-reference-index/src/org/jetbrains/kotlin/idea/search/refIndex/bta/BtaKotlinCompilerReferenceIndexApplicabilityProvider.kt) |
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="org.jetbrains.kotlin.kotlinCompilerReferenceIndexStorageProvider"/></include> ![Experimental][experimental] | [`KotlinCompilerReferenceIndexStorageProvider`](%gh-ic%/plugins/kotlin/compiler-reference-index/src/org/jetbrains/kotlin/idea/search/refIndex/KotlinCompilerReferenceIndexStorageProvider.kt) |
 {sticky-header="true"}
 
@@ -1467,6 +1469,15 @@ There must be no top-level "Listeners" group, adjust com.jetbrains.sdk.tool.anal
 | Extension Point | Implementation |
 |-----------------|----------------|
 | <include from="snippets.topic" element-id="epLink"><var name="ep" value="org.jetbrains.kotlin.callHighlighterExtension"/></include> | [`KotlinCallHighlighterExtension`](%gh-ic%/plugins/kotlin/highlighting/highlighting-k2/src/org/jetbrains/kotlin/idea/highlighting/KotlinCallHighlighterExtension.kt) |
+{sticky-header="true"}
+
+### intellij.kotlin.ide.xml
+
+[`intellij.kotlin.ide.xml`](%gh-ic%/plugins/kotlin/kotlin.ide/resources/intellij.kotlin.ide.xml)
+
+| Extension Point | Implementation |
+|-----------------|----------------|
+| <include from="snippets.topic" element-id="epLink"><var name="ep" value="org.jetbrains.kotlin.newKotlinFileActionAvailabilityOverride"/></include> ![Internal][internal] | [`NewKotlinFileActionAvailabilityOverride`](%gh-ic%/plugins/kotlin/kotlin.ide/src/org/jetbrains/kotlin/idea/actions/NewKotlinFileActionAvailabilityOverride.kt) |
 {sticky-header="true"}
 
 ### intellij.kotlin.j2k.xml

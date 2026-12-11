@@ -189,7 +189,7 @@ Initialize its public fields with default values, which define the component's d
 @State(...)
 public final class MySettings implements PersistentStateComponent<MySettings.State> {
 
-  static class State {
+  public static class State {
     public String stringValue = "default value";
   }
 

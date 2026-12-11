@@ -388,7 +388,7 @@ data class State (
 </tab>
 <tab title="Java" group-key="java">
 
-Place `@Transient` on the field or, for a bean property, on the getter.
+Place [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java) on the field or, for a bean property, on the getter.
 
 ```java
 import com.intellij.util.xmlb.annotations.Transient;

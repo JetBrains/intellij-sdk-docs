@@ -74,6 +74,7 @@ use `<projectService>` for project-level settings or `<applicationService>` for 
 The following example declares a project-scoped light service and retrieves it from a `Project` instance.
 
 <tabs group="languages">
+
 <tab title="Kotlin" group-key="kotlin">
 
 ```kotlin
@@ -92,6 +93,7 @@ settings.compactMode = true
 ```
 
 </tab>
+
 <tab title="Java" group-key="java">
 
 ```java
@@ -110,6 +112,7 @@ settings.setCompactMode(true);
 ```
 
 </tab>
+
 </tabs>
 
 ### Implementing a Persistent State Component
@@ -119,6 +122,7 @@ A **state class** holds the values that a service persists, such as user setting
 See [](#implementing-the-state-class) for serialization rules and supported types.
 
 <tabs group="languages">
+
 <tab title="Kotlin" group-key="kotlin">
 
 <chapter title="SerializablePersistentStateComponent" id="SerializablePersistentStateComponent">
@@ -167,6 +171,7 @@ class MySettings : SerializablePersistentStateComponent<MySettings.State>(State(
 </chapter>
 
 </tab>
+
 <tab title="Java" group-key="java">
 
 The state class can either be a separate class or the class implementing `PersistentStateComponent`.
@@ -231,6 +236,7 @@ public final class MySettings implements PersistentStateComponent<MySettings> {
 </chapter>
 
 </tab>
+
 </tabs>
 
 ### Implementing the State Class
@@ -252,6 +258,7 @@ The following data types can be persisted:
 For other types, use a custom converter as shown in [](#persisting-values-with-a-custom-converter).
 
 <tabs group="languages">
+
 <tab title="Kotlin" group-key="kotlin">
 
 For `SerializablePersistentStateComponent`, declare the state as a `data class` with persisted values as `val` properties in its primary constructor.
@@ -264,7 +271,9 @@ A `val` property does not make a collection or map immutable, because its conten
 Kotlin generates an `equals()` method for a `data class` that compares the properties declared in its primary constructor.
 
 For an example of updating a collection without mutating it in place, see the [Kotlin implementation](#SerializablePersistentStateComponent).
+
 </tab>
+
 <tab title="Java" group-key="java">
 
 In a Java state class, use public fields or bean properties with public getters and setters for persisted values.
@@ -276,7 +285,9 @@ Remember to provide default constructor -- either explicitly defined or generate
 
 Override `equals()` to compare state values rather than object identity.
 Without an override, the serializer compares serializable members field by field.
+
 </tab>
+
 </tabs>
 
 ### Defining the Storage Location
@@ -286,6 +297,7 @@ To specify where the component stores its state, annotate the `PersistentStateCo
 The following example configures application-level settings persisted to `mySettings.xml` under the IDE configuration directory.
 
 <tabs group="languages">
+
 <tab title="Kotlin" group-key="kotlin">
 
 ```kotlin
@@ -302,6 +314,7 @@ class MySettings /* ...  */
 ```
 
 </tab>
+
 <tab title="Java" group-key="java">
 
 ```java
@@ -318,6 +331,7 @@ public final class MySettings { /* ... */ }
 ```
 
 </tab>
+
 </tabs>
 
 > For a Java example that persists application-level settings into an explicit storage file with [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java), see [`AppSettings` in the Settings Tutorial](settings_tutorial.md#the-appsettings-class).
@@ -375,6 +389,7 @@ annotations.
 Use [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java) to exclude a state property from serialization.
 
 <tabs group="languages">
+
 <tab title="Kotlin" group-key="kotlin">
 
 ```kotlin
@@ -386,6 +401,7 @@ data class State (
 ```
 
 </tab>
+
 <tab title="Java" group-key="java">
 
 Place [`@Transient`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Transient.java) on the field or, for a bean property, on the getter.
@@ -400,6 +416,7 @@ public final class State {
 ```
 
 </tab>
+
 </tabs>
 
 If the state to serialize doesn't map cleanly to a JavaBean, then `org.jdom.Element` can be used as the state class.
@@ -417,6 +434,7 @@ Extend [`Converter`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/api.kt) to
 This example stores a `LocalDateTime` as a string containing the number of milliseconds since the Unix epoch.
 
 <tabs group="languages">
+
 <tab title="Kotlin" group-key="kotlin">
 
 ```kotlin
@@ -434,6 +452,7 @@ class LocalDateTimeConverter : Converter<LocalDateTime>() {
 ```
 
 </tab>
+
 <tab title="Java" group-key="java">
 
 ```java
@@ -457,12 +476,14 @@ class LocalDateTimeConverter extends Converter<LocalDateTime> {
 ```
 
 </tab>
+
 </tabs>
 
 Specify the converter in [`@OptionTag`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/OptionTag.java)
 or [`@Attribute`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Attribute.java):
 
 <tabs group="languages">
+
 <tab title="Kotlin" group-key="kotlin">
 
 ```kotlin
@@ -473,6 +494,7 @@ data class State(
 ```
 
 </tab>
+
 <tab title="Java" group-key="java">
 
 ```java
@@ -483,6 +505,7 @@ class State {
 ```
 
 </tab>
+
 </tabs>
 
 ### Migrating Persisted Values
@@ -521,6 +544,7 @@ For an application-level migration, keep the state backward compatible and migra
 If a component moves to a new storage file, keep the old storage as deprecated:
 
 <tabs group="languages">
+
 <tab title="Kotlin" group-key="kotlin">
 
 ```kotlin
@@ -534,6 +558,7 @@ If a component moves to a new storage file, keep the old storage as deprecated:
 ```
 
 </tab>
+
 <tab title="Java" group-key="java">
 
 ```java
@@ -547,6 +572,7 @@ If a component moves to a new storage file, keep the old storage as deprecated:
 ```
 
 </tab>
+
 </tabs>
 
 The IntelliJ Platform reads state from deprecated storage only if the new storage does not exist, and does not write state to deprecated storage.
@@ -608,6 +634,7 @@ To retrieve a `PropertiesComponent` instance, use:
 To persist a boolean value that is disabled by default:
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -619,6 +646,7 @@ PropertiesComponent.getInstance().setValue(PREVIEW_KEY, value);
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -630,6 +658,7 @@ PropertiesComponent.getInstance().setValue(PREVIEW_KEY, value)
 ```
 
 </tab>
+
 </tabs>
 
 Calling `setValue(PREVIEW_KEY, true)` stores `true` under the key.
@@ -639,6 +668,7 @@ Instead, it removes the key, because `false` is the default value for the two-ar
 To retrieve the value:
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -649,6 +679,7 @@ if (PropertiesComponent.getInstance().isTrueValue(PREVIEW_KEY)) {
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -659,6 +690,7 @@ if (PropertiesComponent.getInstance().isTrueValue(PREVIEW_KEY)) {
 ```
 
 </tab>
+
 </tabs>
 
 `isTrueValue()` parses the stored value with [`Boolean.parseBoolean()`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html#parseBoolean(java.lang.String)),
@@ -667,6 +699,7 @@ so it returns `true` only if the value is the string `true` (ignoring case), and
 To persist a boolean value that should be enabled by default, specify the default value.
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -675,6 +708,7 @@ PropertiesComponent.getInstance().setValue(PREVIEW_KEY, value, true);
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -683,6 +717,7 @@ PropertiesComponent.getInstance().setValue(PREVIEW_KEY, value, true)
 ```
 
 </tab>
+
 </tabs>
 
 The three-argument `setValue()` stores the value only when it differs from the default.
@@ -691,6 +726,7 @@ Otherwise, it removes the key.
 To retrieve the value, pass the same default value to `getBoolean()`:
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -699,6 +735,7 @@ boolean isPreviewVisible = PropertiesComponent.getInstance().getBoolean(PREVIEW_
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -707,6 +744,7 @@ val isPreviewVisible = PropertiesComponent.getInstance().getBoolean(PREVIEW_KEY,
 ```
 
 </tab>
+
 </tabs>
 
 If the key is missing, `getBoolean()` returns the specified default value.
@@ -714,6 +752,7 @@ If the key is missing, `getBoolean()` returns the specified default value.
 Use `updateValue()` when a value change must also trigger additional work:
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -723,6 +762,7 @@ if (PropertiesComponent.getInstance().updateValue(PREVIEW_KEY, enabled)) {
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -732,6 +772,7 @@ if (PropertiesComponent.getInstance().updateValue(PREVIEW_KEY, enabled)) {
 ```
 
 </tab>
+
 </tabs>
 
 `updateValue()` always stores `true` or `false` and returns `true` only when the value changed.
@@ -743,6 +784,7 @@ Use typed methods for `int`, `float`, and `String` values.
 Use the same default value in the getter and setter.
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -759,6 +801,7 @@ properties.setValue(PREVIEW_STYLE_KEY, style, "compact");
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -775,11 +818,13 @@ properties.setValue(PREVIEW_STYLE_KEY, style, "compact")
 ```
 
 </tab>
+
 </tabs>
 
 To retrieve the values, pass the same default values:
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -791,6 +836,7 @@ String style = properties.getValue(PREVIEW_STYLE_KEY, "compact");
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -802,6 +848,7 @@ val style = properties.getValue(PREVIEW_STYLE_KEY, "compact")
 ```
 
 </tab>
+
 </tabs>
 
 `getInt()` and `getFloat()` return the default when the key is absent or invalid,
@@ -814,6 +861,7 @@ it stores the value only when it differs from the default and otherwise removes 
 Use `setList()` and `getList()` to persist a collection of strings.
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -825,6 +873,7 @@ PropertiesComponent.getInstance().setList(RECENT_PREVIEWS_KEY, recentPreviews);
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -836,6 +885,7 @@ PropertiesComponent.getInstance().setList(RECENT_PREVIEWS_KEY, recentPreviews)
 ```
 
 </tab>
+
 </tabs>
 
 `setList()` stores a copy of the collection.
@@ -843,6 +893,7 @@ PropertiesComponent.getInstance().setList(RECENT_PREVIEWS_KEY, recentPreviews)
 To retrieve the list:
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -851,6 +902,7 @@ List<String> recentPreviews = PropertiesComponent.getInstance().getList(RECENT_P
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -859,6 +911,7 @@ val recentPreviews = PropertiesComponent.getInstance().getList(RECENT_PREVIEWS_K
 ```
 
 </tab>
+
 </tabs>
 
 If the key is missing, `getList()` returns `null`, so handle this case before using the list.
@@ -868,6 +921,7 @@ If the key is missing, `getList()` returns `null`, so handle this case before us
 Use `unsetValue()` to remove a stored value for a key.
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -875,6 +929,7 @@ PropertiesComponent.getInstance().unsetValue(PREVIEW_STYLE_KEY);
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -882,6 +937,7 @@ PropertiesComponent.getInstance().unsetValue(PREVIEW_STYLE_KEY)
 ```
 
 </tab>
+
 </tabs>
 
 The next read returns the default value because the key is absent.
@@ -889,6 +945,7 @@ The next read returns the default value because the key is absent.
 ### Detecting the Presence of a Value
 
 <tabs>
+
 <tab title="Java">
 
 ```java
@@ -896,6 +953,7 @@ boolean hasSavedStyle = PropertiesComponent.getInstance().isValueSet(PREVIEW_STY
 ```
 
 </tab>
+
 <tab title="Kotlin">
 
 ```kotlin
@@ -903,6 +961,7 @@ val hasSavedStyle = PropertiesComponent.getInstance().isValueSet(PREVIEW_STYLE_K
 ```
 
 </tab>
+
 </tabs>
 
 Use `isValueSet()` only when a saved value must be distinguished from an absent key.

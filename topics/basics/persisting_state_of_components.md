@@ -131,6 +131,8 @@ Read each value from `state` in the getter, and use `updateState()` with `copy()
 Example:
 
 ```kotlin
+import com.intellij.util.xmlb.annotations.Property
+
 @Service
 @State(...)
 class MySettings : SerializablePersistentStateComponent<MySettings.State>(State()) {

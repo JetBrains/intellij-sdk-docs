@@ -15,6 +15,12 @@ See [GitHub Changelog](https://github.com/JetBrains/intellij-sdk-docs/commits/ma
 ### December
 {#december-26}
 
+Debugger
+: Add a new page about the [](debugger.md) API describing how to start debug sessions, implement the debug process, support breakpoints, provide stack frames and values, and evaluate expressions.
+
+Extending the Java Debugger
+: Add a new page about [](java_debugger_extensions.md) describing how to support JVM languages, filter stepping, customize data views with renderers, and provide async stack traces and custom breakpoints.
+
 ModCommand
 : Add a new page about the [](mod_command.md) API describing how to implement intentions and quick fixes with `ModCommandAction`, build commands with `psiUpdate()`, support batch mode, and migrate existing intentions and quick fixes.
 

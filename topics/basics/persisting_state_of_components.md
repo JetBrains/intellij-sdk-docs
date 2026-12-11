@@ -254,7 +254,7 @@ For other types, use a custom converter as shown in [](#persisting-values-with-a
 
 For `SerializablePersistentStateComponent`, declare the state as a `data class` with persisted values as `val` properties in its primary constructor.
 
-- Annotate those properties with `@Property`, so the serializer can use their backing fields without setters.
+- Annotate those properties with [`@Property`](%gh-ic%/platform/util/src/com/intellij/util/xmlb/annotations/Property.java), so the serializer can use their backing fields without setters.
 - Give every primary-constructor parameter a default value; Kotlin then generates a JVM no-argument constructor.
 - Ensure immutable values for collections and maps.
 A `val` property does not make a collection or map immutable, because its contents can still change.

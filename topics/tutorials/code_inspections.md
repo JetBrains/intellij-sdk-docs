@@ -88,6 +88,13 @@ The anonymous class overrides `visitBinaryExpression()`, which checks if a `PsiB
 
 The quick fix class acts much like an intention, allowing the user to invoke it on the `PsiElement` (or `TextRange`) highlighted by the inspection.
 
+> Implement new quick fixes with the [](mod_command.md) API instead of [`LocalQuickFix`](%gh-ic%/platform/analysis-api/src/com/intellij/codeInspection/LocalQuickFix.java).
+> ModCommand-based quick fixes compute changes in the background and get the preview automatically, and a quick fix implemented as `ModCommandAction` can also be used as an intention.
+> Use `LocalQuickFix` only if the quick fix needs UI or modifications that the ModCommand API doesn't support, such as a custom dialog.
+> The sample plugin described below uses `LocalQuickFix`.
+>
+{style="tip"}
+
 The `ComparingStringReferencesInspection` implementation uses the nested class `ReplaceWithEqualsQuickFix` to implement a quick fix based on [`LocalQuickFix`](%gh-ic%/platform/analysis-api/src/com/intellij/codeInspection/LocalQuickFix.java).
 `ReplaceWithEqualsQuickFix` allows the user to change the use of `a == b` and `a != b` expression to `a.equals(b)` and `!a.equals(b)` respectively.
 

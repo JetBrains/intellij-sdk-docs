@@ -46,8 +46,13 @@ for its language in <include from="snippets.topic" element-id="ep"><var name="ep
 ## Intentions
 
 The code intentions for custom languages also use the standard API for intentions.
-The intention classes need to implement [`IntentionAction`](%gh-ic%/platform/analysis-api/src/com/intellij/codeInsight/intention/IntentionAction.java)
-and are registered using the <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.intentionAction"/></include>.
+The intention classes implement [`IntentionAction`](%gh-ic%/platform/analysis-api/src/com/intellij/codeInsight/intention/IntentionAction.java)
+or [`ModCommandAction`](mod_command.md) and are registered using the <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.intentionAction"/></include>.
+
+> Implement new intentions and quick fixes with the [](mod_command.md) API instead of `IntentionAction` and [`LocalQuickFix`](%gh-ic%/platform/analysis-api/src/com/intellij/codeInspection/LocalQuickFix.java).
+> Use the classic API only if the action needs UI or modifications that the ModCommand API doesn't support, such as a custom dialog.
+>
+{style="tip"}
 
 **Examples:**
 - [Code Intentions Tutorial](code_intentions.md)

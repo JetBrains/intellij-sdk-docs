@@ -26,6 +26,13 @@ You can view a list of all available intention actions as well as enable/disable
 
 See the [Intention Action Preview](code_intentions_preview.md) topic on providing a preview of changes that can be made by executing an intention.
 
+> Implement new intentions with the [](mod_command.md) API instead of [`IntentionAction`](%gh-ic%/platform/analysis-api/src/com/intellij/codeInsight/intention/IntentionAction.java).
+> ModCommand-based intentions compute changes in the background and get the preview automatically, and the same action can also be used as a quick fix.
+> Use `IntentionAction` only if the intention needs UI or modifications that the ModCommand API doesn't support, such as a custom dialog.
+> The sample plugin described below uses `IntentionAction`.
+>
+{style="tip"}
+
 ## Techniques Used
 
 The [conditional_operator_intention](%gh-sdk-samples-master%/conditional_operator_intention) sample plugin illustrates the use of the following techniques:

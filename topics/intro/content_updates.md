@@ -15,6 +15,9 @@ See [GitHub Changelog](https://github.com/JetBrains/intellij-sdk-docs/commits/ma
 ### December
 {#december-26}
 
+ModCommand
+: Add a new page about the [](mod_command.md) API describing how to implement intentions and quick fixes with `ModCommandAction`, build commands with `psiUpdate()`, support batch mode, and migrate existing intentions and quick fixes.
+
 Component Model
 : Add a new page about the [](component_model.md) describing the application, project, and module containers, how they create and provide services, extensions, and listeners, and when they dispose them.
 

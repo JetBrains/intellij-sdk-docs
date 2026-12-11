@@ -45,7 +45,7 @@ Choose scope, service, state and storage:
 2. Declare the persistent state component as a [light service](plugin_services.md#light-services) or [register it in the plugin configuration file](plugin_services.md#declaring-a-service).
 3. Define the [state class](#implementing-the-state-class).
 4. [Implement the persistent state component](#implementing-the-persistentstatecomponent-interface).
-5. Configure the [storage location](#defining-the-storage-location) in `@State` and `@Storage`.
+5. Configure the [storage location](#defining-the-storage-location) in [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java) and [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).
 
 Optionally, consider the following aspects:
 
@@ -318,28 +318,28 @@ public final class MySettings { /* ... */ }
 </tab>
 </tabs>
 
-> For a Java example that persists application-level settings into an explicit storage file with `@Storage`, see [`AppSettings` in the Settings Tutorial](settings_tutorial.md#the-appsettings-class).
+> For a Java example that persists application-level settings into an explicit storage file with [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java), see [`AppSettings` in the Settings Tutorial](settings_tutorial.md#the-appsettings-class).
 >
 {style="note"}
 
-The `@State` annotation has the following fields:
+The [`@State`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/State.java) annotation has the following fields:
 - **`name`** (required): identifies the persisted component and appears as the `name` attribute of its `<component>` element in the persisted XML.
 - **`storages`**: lists the [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotations that specify the storage locations.
 
 
 | Data to persist | Storage configuration |
 |---|---|
-| Application-level settings | Application service with named storage, such as `@Storage("myPlugin.xml")`. |
-| Shared project settings | Project service with named storage, such as `@Storage("myPlugin.xml")`. |
-| Personal or machine-specific settings for one project | Project service with `@Storage(StoragePathMacros.WORKSPACE_FILE)`. |
-| Rebuildable project or application data | `@Storage(StoragePathMacros.CACHE_FILE)` at the corresponding scope. Use only for data that is safe to delete and rebuild. |
+| Application-level settings | Application service with named storage, such as [`@Storage("myPlugin.xml")`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java). |
+| Shared project settings | Project service with named storage, such as [`@Storage("myPlugin.xml")`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java). |
+| Personal or machine-specific settings for one project | Project service with [`@Storage(StoragePathMacros.WORKSPACE_FILE)`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java). |
+| Rebuildable project or application data | [`@Storage(StoragePathMacros.CACHE_FILE)`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) at the corresponding scope. Use only for data that is safe to delete and rebuild. |
 
 For default storage locations and version-control recommendations, see [Typical Storage Locations](#typical-storage-locations).
 
-> For application-level settings, the `storages` parameter must contain at least one `@Storage` entry.
+> For application-level settings, the `storages` parameter must contain at least one [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) entry.
 > Use a custom file instead of the deprecated <path>other.xml</path>.
 >
-> For project-level settings, it is strongly recommend to use `@Storage` with an explicit file name, as in `@Storage("myPlugin.xml")`.
+> For project-level settings, it is strongly recommend to use [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) with an explicit file name, as in [`@Storage("myPlugin.xml")`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java).
 > A dedicated file makes it clear where your plugin stores its settings.
 >
 > Without an explicit project storage location, the IntelliJ Platform uses <path>.idea/misc.xml</path> in directory-based projects.
@@ -349,7 +349,7 @@ For default storage locations and version-control recommendations, see [Typical 
 
 Refer to [`StoragePathMacros`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/StoragePathMacros.java) for commonly used macros.
 
-The `roamingType` parameter of the `@Storage` annotation specifies whether and how the settings are shared between IDE installations.
+The `roamingType` parameter of the [`@Storage`](%gh-ic%/platform/projectModel-api/src/com/intellij/openapi/components/Storage.java) annotation specifies whether and how the settings are shared between IDE installations.
 See [](roaming_settings.md#roaming-types) for details.
 
 If `reloadable` is `false`, a full project or application reload is required when the XML file changes externally and the state has changed.

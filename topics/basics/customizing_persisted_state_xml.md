@@ -94,13 +94,76 @@ public final class State {
 
 The first three rows show how `@Property` changes the saved XML when `endpoint.host` is `example.org`.
 
-| Annotation | Example XML |
-|------------|-------------|
-| `@Property` on `endpoint` | `<component name="MyComponent"><option name="endpoint"><Endpoint host="example.org" /></option></component>` |
-| `@Property(surroundWithTag = false)` on `endpoint` | `<component name="MyComponent"><Endpoint host="example.org" /></component>` |
-| `@Property(flat = true)` on `endpoint` | `<component name="MyComponent" host="example.org" />` |
-| `@Property(alwaysWrite = true)` on `count` | `<component name="MyComponent"><option name="count" value="0" /></component>` even when `0` is the default |
-| `@Property(style = Property.Style.ATTRIBUTE)` on `State` | `<component name="MyComponent" count="42" />` for `var count: Int = 0` in Kotlin or `public int count;` in Java |
+<table>
+    <tr>
+        <td>
+            Annotation
+        </td>
+        <td>
+            Example XML
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code>@Property</code> on <code>endpoint</code>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;option name="endpoint">
+                    &lt;Endpoint host="example.org" />
+                  &lt;/option>
+                &lt;/component>
+            </code-block>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code>@Property(surroundWithTag = false)</code> on <code>endpoint</code>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;Endpoint host="example.org" />
+                &lt;/component>
+            </code-block>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code>@Property(flat = true)</code> on <code>endpoint</code>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent" host="example.org" />
+            </code-block>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code>@Property(alwaysWrite = true)</code> on <code>count</code>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;option name="count" value="0" />
+                &lt;/component>
+            </code-block>
+            <p>Written even when <code>0</code> is the default.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code>@Property(style = Property.Style.ATTRIBUTE)</code> on <code>State</code>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent" count="42" />
+            </code-block>
+            <p>Used for <code>var count: Int = 0</code> in Kotlin or <code>public int count;</code> in Java.</p>
+        </td>
+    </tr>
+</table>
 
 Use class-level `@Property(style = Property.Style.ATTRIBUTE)` only for simple values.
 With this style, the Platform serializer can write nested objects, collections, and maps as attributes, but might not load them back from XML.

@@ -180,28 +180,273 @@ Each row shows an annotation on a property or nested state class. The XML exampl
 <tabs group="languages">
 <tab title="Kotlin" group-key="kotlin">
 
-| Kotlin | Example XML | Usage |
-|--------|-------------|-------|
-| `@Property val count: Int = 0` | `<component name="MyComponent"><option name="count" value="42" /></component>` | Use without parameters to persist a `val` in the default XML format. |
-| `@Attribute("id") val key: String = ""` | `<component name="MyComponent" id="n1" />` | Use for simple values. Set `converter` to use a custom string representation. |
-| `@Tag("label") val name: String = ""` | `<component name="MyComponent"><label>Inbox</label></component>` | Use `@Tag` to write a value in a named XML element. |
-| `@Tag("Settings") class Endpoint(@Attribute var host: String = "")` nested in `State` | `<component name="MyComponent"><option name="endpoint"><Settings host="example.org" /></option></component>` | Name the XML element for a nested state class. |
-| `@OptionTag("label") val name: String = ""` | `<component name="MyComponent"><option name="label" value="Inbox" /></component>` | Use to keep the XML name when you rename a property. Set `converter` to use a custom string representation. |
-| `@Text val body: String = ""` | `<component name="MyComponent">Hello</component>` | Use at most one `@Text` property per class.|
-| `@get:Transient var description: String = ""` | Not written to the component XML | |
+<table>
+    <tr>
+        <td>
+            Kotlin
+        </td>
+        <td>
+            Example XML
+        </td>
+        <td>
+            Usage
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="kotlin">
+                @Property val count: Int = 0
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;option name="count" value="42" />
+                &lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Use without parameters to persist a <code>val</code> in the default XML format.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="kotlin">
+                @Attribute("id") val key: String = ""
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent" id="someId" />
+            </code-block>
+        </td>
+        <td>
+            <p>Use for simple values. Set <code>converter</code> to use a custom string representation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="kotlin">
+                @Tag("label") val name: String = ""
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;label>Inbox&lt;/label>
+                &lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Use <code>@Tag</code> to write a value in a named XML element.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="kotlin">
+                @Tag("Settings")
+                data class Endpoint(
+                    @Attribute var host: String = ""
+                )
+            </code-block>
+            <p>Nested in <code>State</code>.</p>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;option name="endpoint">
+                    &lt;Settings host="example.org" />
+                  &lt;/option>
+                &lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Name the XML element for a nested state class.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="kotlin">
+                @OptionTag("label") val name: String = ""
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;option name="label" value="Inbox" />
+                &lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Use to keep the XML name when you rename a property. Set <code>converter</code> to use a custom string representation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="kotlin">
+                @Text val body: String = ""
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">Hello&lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Use at most one <code>@Text</code> property per class.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="kotlin">
+                @get:Transient var description: String = ""
+            </code-block>
+        </td>
+        <td>
+            <p>Not written to the component XML.</p>
+        </td>
+        <td></td>
+    </tr>
+</table>
 
 </tab>
 <tab title="Java" group-key="java">
 
-| Java | Example XML | Usage |
-|------|-------------|-------|
-| `@Property private int count;` | `<component name="MyComponent"><option name="count" value="42" /></component>` | Use without parameters to persist a private field in the default XML format. |
-| `@Attribute("id") public String key;` | `<component name="MyComponent" id="n1" />` | Use for simple values. Set `converter` to use a custom string representation. |
-| `@Tag("label") public String name;` | `<component name="MyComponent"><label>Inbox</label></component>` | Use `@Tag` to write a value in a named XML element. |
-| `@Tag("Settings") public static final class Endpoint { @Attribute public String host; }` nested in `State` | `<component name="MyComponent"><option name="endpoint"><Settings host="example.org" /></option></component>` | Name the XML element for a nested state class. |
-| `@OptionTag("label") public String name;` | `<component name="MyComponent"><option name="label" value="Inbox" /></component>` | Use to keep the XML name when you rename a property. Set `converter` to use a custom string representation. |
-| `@Text public String body;` | `<component name="MyComponent">Hello</component>` | Use at most one `@Text` property per class.|
-| `@Transient public String description;` | Not written to the component XML | |
+<table>
+    <tr>
+        <td>
+            Java
+        </td>
+        <td>
+            Example XML
+        </td>
+        <td>
+            Usage
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="java">
+                @Property
+                private int count;
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;option name="count" value="42" />
+                &lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Use without parameters to persist a private field in the default XML format.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="java">
+                @Attribute("id")
+                public String key;
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent" id="someId" />
+            </code-block>
+        </td>
+        <td>
+            <p>Use for simple values. Set <code>converter</code> to use a custom string representation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="java">
+                @Tag("label")
+                public String name;
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;label>Inbox&lt;/label>
+                &lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Use <code>@Tag</code> to write a value in a named XML element.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="java">
+                @Tag("Settings")
+                public static class Endpoint {
+                  @Attribute
+                  public String host;
+                }
+            </code-block>
+            <p>Nested in <code>State</code>.</p>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;option name="endpoint">
+                    &lt;Settings host="example.org" />
+                  &lt;/option>
+                &lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Name the XML element for a nested state class.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="java">
+                @OptionTag("label")
+                public String name;
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">
+                  &lt;option name="label" value="Inbox" />
+                &lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Use to keep the XML name when you rename a property. Set <code>converter</code> to use a custom string representation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="java">
+                @Text
+                public String body;
+            </code-block>
+        </td>
+        <td>
+            <code-block lang="XML">
+                &lt;component name="MyComponent">Hello&lt;/component>
+            </code-block>
+        </td>
+        <td>
+            <p>Use at most one <code>@Text</code> property per class.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code-block lang="java">
+                @Transient
+                public String description;
+            </code-block>
+        </td>
+        <td>
+            <p>Not written to the component XML.</p>
+        </td>
+        <td></td>
+    </tr>
+</table>
 
 </tab>
 </tabs>

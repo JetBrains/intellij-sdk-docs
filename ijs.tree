@@ -128,6 +128,7 @@ Use of this source code is governed by the Apache 2.0 license. -->
       <toc-element topic="persisting_state_of_components.md"/>
       <toc-element topic="persisting_sensitive_data.md"/>
       <toc-element topic="roaming_settings.md"/>
+      <toc-element topic="customizing_persisted_state_xml.md" toc-title="Customizing State XML"/>
     </toc-element>
     <toc-element topic="settings.md">
       <toc-element topic="settings_guide.md"/>

@@ -88,6 +88,11 @@ Asynchronous `VirtualFile` content saving
 [`VirtualFile`](%gh-ic%/platform/core-api/src/com/intellij/openapi/vfs/VirtualFile.java) content updates via `getOutputStream()` or `setBinaryContent()` can now be postponed – the actual file on disk may be modified with some delay.
 See [](virtual_file.md#when-are-virtualfile-changes-persisted-on-disk-and-loaded-from-disk-to-vfs) for more details.
 
+Poly Symbols Kotlin DSLs
+:
+New Kotlin DSLs simplify defining Poly Symbols programmatically:
+- [`polySymbolPattern()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/patterns/PolySymbolPatternDsl.kt) builds symbol patterns, see [](polysymbols_implementation.md#pattern-dsl).
+
 ## 2026.1
 
 ### IntelliJ Platform 2026.1

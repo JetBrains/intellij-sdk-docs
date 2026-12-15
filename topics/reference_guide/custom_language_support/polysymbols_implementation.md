@@ -305,7 +305,8 @@ with the following segments:
 
 ### Patterns
 
-Usually one would create such elements using Web Types, but sometimes there might be a need to do that programmatically.
+Usually, patterns are defined statically in [Web Types](polysymbols_web_types.md).
+To define them programmatically, use the [pattern DSL](#pattern-dsl).
 
 To simplify resolution and make it less ambiguous, a segment to match is selected by taking everything up to static prefixes of the following patterns.
 Thus, symbol references and regular expressions in the pattern either have to terminate the pattern or must be followed by a static text.
@@ -313,28 +314,85 @@ A regular pattern static prefix is also considered a static text.
 
 There are seven types of patterns:
 
-1. String match: try to match an exact text, the match is case-sensitive.
-2. Regular expression match: try to match a regular expression, the match can be case-insensitive.
-3. Symbol reference placeholder: a symbol reference resolve will be attempted when this pattern is reached.
+1. String match (`literal()`): try to match an exact text, the match is case-sensitive.
+2. Regular expression match (`regex()`): try to match a regular expression, the match can be case-insensitive.
+3. Symbol reference placeholder (`symbolReference()`): a symbol reference resolve will be attempted when this pattern is reached.
    A resolve will be made by the symbol provider from an enclosing complex pattern.
    If none of the symbols match the segment, the segment will have a [`MatchProblem.UNKNOWN_SYMBOL`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolNameSegment.kt) problem reported.
    The matched symbol might be a [`PolySymbolMatch`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolMatch.kt) itself, which allows for nesting patterns.
-4. Pattern sequence: a sequence of patterns.
+4. Pattern sequence (`sequence()`): a sequence of patterns.
    If some patterns are not matched, an empty segment with `MatchProblem.MISSING_REQUIRED_PART` will be created.
-5. Complex pattern: this pattern is called complex because it makes several things:
+5. Complex pattern (`group()`, `optional()`, `repeating()`, `optionalRepeating()`, and `oneOf()`): this pattern is called complex because it makes several things:
     - The provided patterns are treated as alternatives.
     - It can have symbols resolver, which is used by nested symbol reference placeholder patterns.
     - It allows adding an extra scope to resolve stack.
     - A complex pattern might be optional, in which case its absence is not reported as an error in an enclosing sequence or complex pattern.
-    - The match can be repeated, and any duplicate segments might have a `MatchProblem.DUPLICATED` problem set.
-    - It can override proximity and priority, which by default is based on priority and proximity of matched symbols.
+    - The match can be repeated, and any duplicate segments might have a `MatchProblem.DUPLICATE` problem set.
+    - It can override priority, API status, and other properties of the match, which by default are based on the properties of matched symbols.
 
    {style="alpha-lower"}
-6. Completion auto popup: a special pattern, which works only in code completion queries.
+6. Completion auto popup (`completionPopup()` and `completionPopupWithPrefixKept()`): a special pattern, which works only in code completion queries.
    It delimits the place where when creating code completion items, pattern evaluation should be stopped and `...` added.
    Selecting such items will result in adding the prefix part, and then another code completion popup will open.
-   The pattern can be sticky, which means that the prefix will be shown in the nested code completion list.
-7. Single symbol reference (*since 2023.2*): try to match text against the symbol name, but put a reference to another element.
+   The pattern can be sticky (`completionPopupWithPrefixKept()`), which means that the prefix will be shown in the nested code completion list.
+7. Single symbol reference (`symbolReference(path)`, *since 2023.2*): try to match text against the symbol name, but put a reference to another element.
+
+#### Pattern DSL
+<primary-label ref="2026.2"/>
+
+To build a pattern programmatically, use the `polySymbolPattern()` function from
+[`PolySymbolPatternDsl.kt`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/patterns/PolySymbolPatternDsl.kt).
+It replaces the internal `PolySymbolPatternFactory` available in earlier versions.
+
+The following example matches names like `my-directive.modifier1.modifier2`, where the directive name is resolved from the `my-directives` symbols
+and the modifiers are resolved from the `my-modifiers` symbols, which can be contributed by the matched directive symbol scope:
+
+```kotlin
+val MY_DIRECTIVES = PolySymbolKind["my-framework", "my-directives"]
+val MY_MODIFIERS = PolySymbolKind["my-framework", "my-modifiers"]
+
+class MyDirectivePatternSymbol : PolySymbolWithPattern {
+  // ...
+  override val pattern: PolySymbolPattern =
+    polySymbolPattern {
+      literal("my-")
+      group {
+        symbols { from(MY_DIRECTIVES) }
+        symbolReference("directive")
+      }
+      optionalRepeating {
+        unique(true)
+        symbols { from(MY_MODIFIERS) }
+        literal(".")
+        symbolReference("modifier")
+      }
+    }
+}
+```
+
+If the `polySymbolPattern()` body or a group body contains several patterns, they are wrapped in a sequence.
+To specify alternatives, use `oneOf()` with a `branch()` for each alternative.
+
+The group builders (`group()`, `optional()`, `repeating()`, and `optionalRepeating()`) provide the following methods:
+
+`symbols()`
+: Builds a symbols resolver for nested `symbolReference()` patterns from one or more `from(kind, location)` entries.
+Each entry can be further configured with a filter, excluded modifiers, and name conversion rules.
+
+`symbolsResolver()`
+: Sets a custom [`PolySymbolPatternSymbolsResolver`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/patterns/PolySymbolPatternSymbolsResolver.kt) instead of the `symbols()` block.
+
+`additionalScope()`
+: Adds scopes to the query stack while matching the group content.
+
+`priority()`, `apiStatus()`
+: Override the priority and the API status of the match.
+
+`overrideMatchProperties()`
+: Overrides properties of the resulting `PolySymbolMatch`, like `priority`, `apiStatus`, `modifiers`, `icon`, or any custom `PolySymbolProperty`.
+
+`unique()`
+: Only in `repeating()` and `optionalRepeating()`, reports a `MatchProblem.DUPLICATE` problem for repeated segments.
 
 ### Query Context
 

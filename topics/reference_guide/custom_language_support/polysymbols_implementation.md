@@ -748,11 +748,24 @@ The first non-null icon returned by the registered providers is rendered.
 
 To provide a custom presentation of the documentation target, use the `create()` overload accepting a `PolySymbolDocumentationTarget.PresentationProvider` (since 2026.2).
 
-## Semantic highlighting
+## Semantic Highlighting
 
 Poly Symbol framework supports semantic highlighting of symbols.
-The simplest method is to return the name of `TextAttributesKey` from the `PolySymbol.get` method, when `PolySymbol.PROP_IJ_TEXT_ATTRIBUTES_KEY` property value is requested.
-For a more generic approach, `PolySymbolHighlightingCustomizer` may be implemented.
+The simplest method is to provide the `TextAttributesKey` for the symbol through the `PolySymbol.TextAttributesKeyProperty` property
+(see the [example](#query-methods) of the `get()` method).
+
+For a more generic approach, implement
+[`PolySymbolHighlightingCustomizer`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/highlighting/PolySymbolHighlightingCustomizer.kt)
+and register it in the <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.polySymbols.highlightingCustomizer"/></include>.
+It can provide text attributes for a particular symbol and host element (`getSymbolTextAttributes()`), for all symbols of a particular kind (`getSymbolKindTextAttributes()`),
+or default text attributes for host element classes (`getDefaultHostClassTextAttributes()`).
+The first non-null value returned by the registered customizers is used.
+For a symbol, the text attributes are resolved in the following order: `getSymbolTextAttributes()`, the `TextAttributesKeyProperty` value of the symbol, and `getSymbolKindTextAttributes()`.
+
+Since 2026.3, the framework highlights symbols and reports reference problems only in PSI elements implementing
+[`PsiExternalReferenceHost`](%gh-ic%/platform/core-api/src/com/intellij/model/psi/PsiExternalReferenceHost.java)
+or [`PolySymbolOwnReferenceHost`](#own-references).
+Elements with symbol declarations must implement one of these interfaces too, to have the declarations highlighted.
 
 ## Testing
 <primary-label ref="2026.2"/>

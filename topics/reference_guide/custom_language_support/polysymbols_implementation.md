@@ -617,6 +617,15 @@ If the symbol reference is offset within the `PsiElement`, for example, within a
 If there are multiple symbol references within the `PsiElement` and it is not possible to use a [`PolySymbolWithPattern`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolWithPattern.kt) to represent that, `getOffsetsToReferencedSymbols` should be overridden instead.
 The `PsiPolySymbolReferenceProvider` should use `PolySymbolQueryExecutor` to produce the list of the symbols at the given location.
 
+The name of a referenced symbol, or the matched name for a `PolySymbolMatch`, must match the text at the reference range.
+Similarly, the name of a symbol returned in a `PolySymbolDeclaration` must match the text at the declaration range.
+The names are compared case-insensitively, and references or declarations with an empty range are not checked.
+Since 2026.3, an error is logged in tests, internal mode, and EAP builds if the names do not match, as such references and declarations cause problems with highlighting.
+If a reference resolves to a symbol, which name differs from the reference text, for example, because the name is normalized to a canonical form,
+wrap the symbol with `PolySymbol.withName()` from
+[`PolySymbolUtils.kt`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/utils/PolySymbolUtils.kt) (since 2026.3).
+It reports the provided name as the symbol name, is equivalent to the original symbol, and delegates other properties to it, except for `renameTarget`, which is `null`.
+
 Together with references, completion providers should also be implemented.
 Due to the nature of Poly Symbol patterns, providers need to be implemented separately from reference contributions.
 A regular `CompletionContributor` should be registered, which in turn should register a pattern for completion provider, which extends [`PolySymbolsCompletionProviderBase`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/completion/PolySymbolsCompletionProviderBase.kt).

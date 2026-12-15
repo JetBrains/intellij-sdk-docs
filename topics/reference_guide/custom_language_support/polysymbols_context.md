@@ -221,6 +221,8 @@ If context rules are tied to the presence of some NPM dependency, use the depend
 
 If context rules should always be loaded, then any name (preferably not used by any dependency) should be used for the dependency and the `enableByDefault` attribute set to `true`.
 
+Since 2027.1, define the context rules of a plugin as [static context rules](#static-context-rules) instead.
+
 ### `PolyContextRulesProvider`
 
 Context rules can also be provided dynamically through [`PolyContextRulesProvider`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/context/PolyContextRulesProvider.kt).
@@ -229,6 +231,34 @@ To do that, register a [`PolySymbolQueryConfigurator`](%gh-ic%/platform/polySymb
 through <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.polySymbols.queryConfigurator"/></include> and implement `getContextRulesProviders()`.
 It is important that the results are stable,
 because any unexpected change in the rules will cause rescanning of the project, dropping of all caches and restarting code analysis.
+
+#### Static Context Rules
+<primary-label ref="2027.1"/>
+
+For rules that never change, create the provider with `PolyContextRulesProvider.create()`.
+The same provider instance can be shared by all projects.
+The builder reuses the syntax of [`PolyContextKindRules`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/context/PolyContextKindRules.kt) for each context kind:
+
+```kotlin
+private val MY_RULES = PolyContextRulesProvider.create {
+  contextKind(KIND_FRAMEWORK) {
+    contextName("my-framework") {
+      enabledWhen {
+        pkgManagerDependencies("node-packages", listOf("my-framework"))
+        fileExtensions(listOf("myf"))
+      }
+    }
+  }
+}
+
+class MyQueryConfigurator : PolySymbolQueryConfigurator {
+  override fun getContextRulesProviders(project: Project, dir: VirtualFile): List<PolyContextRulesProvider> =
+    listOf(MY_RULES)
+}
+```
+
+The order of the context names of a kind matters: if several context names have the same proximity, the first one wins.
+Static context rules replace the `contexts-config` and `framework-config` of a Web Types file shipped with a plugin.
 
 ## Package Versions
 <primary-label ref="2027.1"/>

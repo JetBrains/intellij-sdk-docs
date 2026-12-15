@@ -143,6 +143,7 @@ IDE Plugin
 To point an IDE to its location, use <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.polySymbols.webTypes"/></include> and pass the file location in `source` attribute value.
 The `enableByDefault` attribute specifies whether the Web Types file should be contributed to Poly Symbols scope by default,
 or only if an NPM package with the same name is present in the project.
+Since 2027.1, define the symbols of a plugin as [static web symbols](#static-web-symbols) instead.
 
 ## Special Properties
 
@@ -440,3 +441,127 @@ Example Web Component:
   }
 }
 ```
+
+## Static Web Symbols
+<primary-label ref="2027.1"/>
+
+Instead of shipping a Web Types file with a plugin, define the symbols in Kotlin with the
+[`staticWebSymbols()`](%gh-ic-master%/platform/polySymbols/web/src/com/intellij/polySymbols/web/staticSymbols/StaticWebSymbolDsl.kt) DSL.
+Static web symbols are immutable and not bound to a project, so all projects share them.
+Web Types files shipped with NPM packages or defined in a project are not affected.
+
+### Library
+
+[`StaticWebSymbolLibrary`](%gh-ic-master%/platform/polySymbols/web/src/com/intellij/polySymbols/web/staticSymbols/StaticWebSymbolLibrary.kt)
+replaces the header of a Web Types file.
+The library is immutable, so declare each library once as a constant:
+
+```kotlin
+val MY_LIBRARY = StaticWebSymbolLibrary(
+  name = "my-library",
+  bundle = MySymbolsBundle,
+  framework = "my-framework",
+  icon = MyIcons.Logo,
+)
+```
+
+The library has the following properties:
+- `name` - the name of the library shown in the documentation.
+  If `versionPackage` is set to a [registered package](polysymbols_context.md#package-versions) and the package is installed, the documentation shows its version too.
+- `bundle` - the message bundle with the descriptions of the symbols in Markdown.
+  The texts are used as they are, without the mnemonic processing of bundle messages, so write `&` without escaping.
+- `framework` - the framework of the symbols.
+  A symbol with a framework matches only a context with the same framework or with no framework.
+- `icon` - the icon of each symbol.
+  Set `docHideIcon` to `true` to hide the icon in the documentation.
+- `typeSupport` - a function returning the `PolySymbolTypeSupport`, which resolves the JS types of the symbols, or `null` if the JS types are not available.
+
+### Symbols
+
+`staticWebSymbols()` builds the symbols of each library, grouped by symbol kind, as the sections of a Web Types file are.
+The following code defines the symbols of the Web Types example at the top of this page:
+
+```kotlin
+fun buildMySymbols(): List<StaticWebSymbol> = staticWebSymbols {
+  library(MY_LIBRARY) {
+    HTML_ELEMENTS {
+      symbol("my-element") {
+        description("my.element") // a key in the bundle of the library
+        docUrl("https://example.com/docs/my-element")
+        HTML_ATTRIBUTES {
+          symbol("foo") {
+            description("my.element.foo")
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+The symbol kinds nested in a symbol, such as `HTML_ATTRIBUTES` above, define the nested symbols, as the nested contributions of a Web Types file do.
+A [`StaticWebSymbol`](%gh-ic-master%/platform/polySymbols/web/src/com/intellij/polySymbols/web/staticSymbols/StaticWebSymbol.kt) is a `PolySymbolScope` of its nested symbols.
+
+The symbol builder provides a function for each property of the Web Types format, for example:
+- `description()`, `descriptionSection()` - the keys of the description texts in the bundle of the library
+- `docUrl()`, `defaultValue()`, `priority()`
+- `deprecated()`, `since()`, `required()`, `virtual()`, `extension()`
+- `hideFromCompletion()`, `docHidePattern()`, `noDocumentation()` (`ij-no-doc`), `ignoreReferences()` (`ij-no-psi-refs`)
+- `attributeValue()` - the HTML attribute value, with `langType` being a JS type name resolved by the type support of the library
+- `type()` - the JS type of the symbol, resolved by the type support of the library
+- `textAttributesKey()`, `exclusiveFor()`
+- `pattern()`, `regexPattern()` - the pattern of the symbol, see [Pattern DSL](polysymbols_implementation.md#pattern-dsl)
+- `property()` - a custom property, for example, a framework-specific property
+
+To resolve the symbols of some kinds in a pattern, as the `items` of a Web Types pattern do, call `items()` in a group of the pattern:
+
+```kotlin
+symbol("my-directive") {
+  pattern {
+    group {
+      items(MY_DIRECTIVES)
+      symbolReference("directive")
+    }
+  }
+}
+```
+
+To exclude virtual symbols or to apply name conversion rules, pass
+[`StaticWebSymbolsResolver.Reference`](%gh-ic-master%/platform/polySymbols/web/src/com/intellij/polySymbols/web/staticSymbols/StaticWebSymbolsResolver.kt)
+objects to `items()`.
+
+To add symbols or properties for some versions of a library only, use plain `if` statements in the builders.
+
+For a symbol with its own structure, extend
+[`StaticWebSymbolBase`](%gh-ic-master%/platform/polySymbols/web/src/com/intellij/polySymbols/web/staticSymbols/StaticWebSymbolBase.kt),
+which provides the icon, the framework filter, and the documentation from the library.
+
+### Contributing Static Web Symbols
+
+Add the symbols to a scope built with the [Scope DSL](polysymbols_implementation.md#scope-dsl),
+which builds the symbols on the first query,
+and contribute it through a [`PolySymbolQueryScopeContributor`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolQueryScopeContributor.kt):
+
+```kotlin
+private val MY_SCOPES: List<PolySymbolScope> = listOf(
+  polySymbolScope {
+    provides(HTML_ELEMENTS)
+    requiresResolve(false)
+    initialize { addAll(buildMySymbols()) }
+  }
+)
+
+class MySymbolsQueryScopeContributor : PolySymbolQueryScopeContributor {
+  override fun registerProviders(registrar: PolySymbolQueryScopeProviderRegistrar) {
+    registrar
+      .forAnywhere()
+      .inContext { it.framework == "my-framework" }
+      .contributeScopeProvider { _, _ -> MY_SCOPES }
+  }
+}
+```
+
+If the symbols differ between versions of a library, create one scope for each version range,
+and select the scope based on the [package version](polysymbols_context.md#package-versions) at the location.
+
+To replace the `contexts-config` and `framework-config` of a Web Types file, use [static context rules](polysymbols_context.md#static-context-rules).

@@ -298,6 +298,14 @@ Use the builder methods to set the values, for example, call `description(value)
 To reuse the documentation of another symbol, call `copyFrom()`.
 See [](polysymbols_implementation.md#symbol-documentation).
 
+`com.intellij.polySymbols.utils.MappedPolySymbol.create(PolySymbolKind, String, PolySymbolQualifiedName[], PolySymbol.Priority)` method return type changed from `com.intellij.polySymbols.utils.MappedPolySymbol` to `com.intellij.polySymbols.PolySymbol`
+: `MappedPolySymbol` is now an object, which builds the symbol with the [`polySymbol()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt) DSL.
+Use the returned symbol as a `PolySymbol`.
+
+`com.intellij.polySymbols.utils.ReferencingPolySymbol.create(PolySymbolKind, String, PolySymbolKind[], PolySymbol.Priority, List)` method return type changed from `com.intellij.polySymbols.utils.ReferencingPolySymbol` to `com.intellij.polySymbols.PolySymbol`
+: `ReferencingPolySymbol` is now an object, which builds the symbol with the [`polySymbol()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt) DSL.
+Use the returned symbol as a `PolySymbol`.
+
 ### Kotlin Plugin 2026.2
 
 #### K1 Plugin Removal

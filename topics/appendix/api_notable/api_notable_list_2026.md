@@ -92,6 +92,7 @@ Poly Symbols Kotlin DSLs
 :
 New Kotlin DSLs simplify defining Poly Symbols programmatically:
 - [`polySymbolPattern()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/patterns/PolySymbolPatternDsl.kt) builds symbol patterns, see [](polysymbols_implementation.md#pattern-dsl).
+- [`polySymbol()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt) builds symbols without the need to define a dedicated class, see [](polysymbols_implementation.md#polysymbol-dsl).
 
 ## 2026.1
 

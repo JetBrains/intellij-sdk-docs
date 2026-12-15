@@ -157,6 +157,65 @@ By default, only the current symbol framework from the `origin` property is chec
 : Returns the pointer to the symbol, which can survive between read actions.
 The dereferenced symbol should be valid, for example, any PSI-based properties should return valid `PsiElement`s.
 
+## PolySymbol DSL
+<primary-label ref="2026.2"/>
+
+To define a symbol without creating a dedicated class, use the `polySymbol()` function from
+[`PolySymbolDsl.kt`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt).
+It returns a `BuiltPolySymbol`, which supports pointers, `equals()`, and `hashCode()` out-of-the-box:
+
+```kotlin
+val MY_PROPERTIES = PolySymbolKind["my-framework", "properties"]
+val MY_DOC_PROPERTY = PolySymbolProperty["my-doc", String::class.java]
+
+fun createPropertySymbol(element: MyPropertyElement): BuiltPolySymbol =
+  polySymbol(MY_PROPERTIES, element.name) {
+    val element by dependency(element)
+    declaredInPsi {
+      PolySymbolDeclarationSite(element, element.nameRange)
+    }
+    icon(AllIcons.Nodes.Property)
+    priority(PolySymbol.Priority.HIGH)
+    property(MY_DOC_PROPERTY) { element.docComment }
+    documentation { symbol, location ->
+      description(symbol[MY_DOC_PROPERTY])
+    }
+  }
+```
+
+Most of the builder methods accept either a value or a provider lambda.
+A value is stored when the symbol is built, while a provider lambda is evaluated each time the property is accessed.
+
+The symbol can survive between read actions, so provider lambdas must not capture PSI elements or other symbols directly.
+Instead, declare them with `dependency()` and use the returned
+[`DependencyHandle`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt)
+in lambdas, either with the `by` syntax, through the `value` property, or by invoking it.
+The DSL creates pointers to the dependencies only when `createPointer()` is called, and a symbol without dependencies uses a hard pointer.
+To access a dependency value in the `documentation()` lambda, use the `get` operator on the provided symbol, for example, `symbol[handle]`.
+In tests, internal mode, and EAP builds, an error is logged if a lambda captures a PSI element or a symbol.
+
+The builder provides methods to configure the [general properties](#general-properties) and [methods](#query-methods) of the symbol,
+like `priority()`, `apiStatus()`, `modifiers()`, `icon()`, `property()`, `extension()`, `psiContext()`, `presentation()`,
+`documentation()`, `navigationTargets()`, `matchContext()`, or `isEquivalentTo()`.
+Call `searchTarget()` or `renameTarget()` to provide the usage search or rename refactoring
+with the default `PolySymbolSearchTarget` or `PolySymbolRenameTarget`.
+
+Additionally, call one of the following methods to make the built symbol implement a specialized interface:
+
+`pattern()`
+: Makes the symbol a [`PolySymbolWithPattern`](#polysymbolwithpattern).
+The pattern is defined with the [pattern DSL](#pattern-dsl).
+
+`linkWithPsiElement()`
+: Makes the symbol a [`PsiLinkedPolySymbol`](#psilinkedpolysymbolprovider).
+
+`declaredInPsi()`
+: Makes the symbol a [`PolySymbolDeclaredInPsi`](#declarations).
+
+The methods are mutually exclusive.
+With `linkWithPsiElement()` and `declaredInPsi()`, the framework provides the PSI context, usage search, and rename refactoring,
+so calling `psiContext()`, `searchTarget()`, or `renameTarget()` results in an exception.
+
 ## `PsiLinkedPolySymbolProvider`
 
 > `PsiSourcedPolySymbol` was renamed to `PsiLinkedPolySymbolProvider` in 2026.2.

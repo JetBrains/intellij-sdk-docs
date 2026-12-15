@@ -302,10 +302,66 @@ If the provided `name` is `null`, no pattern evaluation will happen, and all sym
 : Returns the pointer to the symbol scope, which can survive between read actions.
 The dereferenced symbol scope should be valid.
 
-When implementing a scope containing many elements, an extension of
-[`PolySymbolScopeWithCache`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/utils/PolySymbolScopeWithCache.kt) is advised.
+When implementing a scope containing many elements, use the [`polySymbolScopeCached()`](#scope-dsl) DSL or extend
+[`PolySymbolScopeWithCache`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/utils/PolySymbolScopeWithCache.kt).
 This structure caches the list of symbols and uses an efficient cache mechanism to speed up queries.
 On extension of this class, it's only necessary to override `initialize()` and provide parameters to the super constructor to specify the caching strategy for the results.
+
+### Scope DSL
+<primary-label ref="2026.2"/>
+
+To define a scope without creating a dedicated class, use one of the functions from
+[`PolySymbolScopeDsl.kt`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolScopeDsl.kt):
+
+`polySymbolScope()`
+: Builds a simple, non-cached scope for a small, fixed set of symbols.
+The `initialize()` block runs lazily, when the scope is queried for the first time, or when a pointer to the scope is created.
+
+`polySymbolScopeCached()`
+: Builds a scope backed by `PolySymbolScopeWithCache`.
+The overloads accept a `PsiElement`, a `Project`, or a `UserDataHolder` as the holder of the cached symbols, and an optional key to distinguish scopes created for the same holder.
+For a `UserDataHolder`, specify how to create a pointer to it with `pointer()`.
+
+The following example creates a scope with symbols for properties declared in a file, which is recalculated when the file changes:
+
+```kotlin
+fun createPropertiesScope(file: MyFile): PolySymbolScope =
+  polySymbolScopeCached(file) {
+    provides(MY_PROPERTIES)
+    initialize {
+      cacheDependencies(element)
+      for (property in element.properties) {
+        add(createPropertySymbol(property))
+      }
+    }
+  }
+```
+
+The `initialize()` block emits symbols to the scope with `add()`, `addAll()`, or the unary `+` operator.
+To build a symbol with the [PolySymbol DSL](#polysymbol-dsl) and add it in one call, use `addSymbol(kind, name) { ... }`.
+To add a `ReferencingPolySymbol`, use `referenceSymbols()`.
+In the `polySymbolScopeCached()` scope, the `initialize()` block must register at least one cache dependency with `cacheDependencies()`.
+For scopes, which never change, use `ModificationTracker.NEVER_CHANGED`.
+
+Both builders require specifying the kinds of provided symbols with `provides()`.
+Additionally, they provide the following methods:
+
+`exclusiveFor()`
+: Marks the scope as exclusive for the given kinds, or for kinds matching a predicate.
+See `PolySymbolScope.isExclusiveFor()`.
+
+`requiresResolve()`
+: Specifies whether the scope provides symbols only to query executors, which allow resolve (`PolySymbolQueryExecutor.allowResolve`).
+Defaults to `true`.
+Set to `false` if the scope does not need to resolve references to compute its symbols, so that it also provides symbols to query executors created with `allowResolve` set to `false`.
+
+`filterCodeCompletions()`, `filterNameMatches()`
+: Filter code completion items and name match query results provided by the scope.
+
+The builder lambda can be invoked again in another read action, for example, when the pointer to the scope is dereferenced.
+Therefore, it must not capture PSI elements or symbols, and should use the holder from the builder receiver instead, like `element` in the example above.
+The cache of `polySymbolScopeCached()` scope is shared by scopes created with the same builder lambda, holder, and key.
+
 
 ## Model Queries
 

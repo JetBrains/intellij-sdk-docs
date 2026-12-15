@@ -621,6 +621,43 @@ Together with references, completion providers should also be implemented.
 Due to the nature of Poly Symbol patterns, providers need to be implemented separately from reference contributions.
 A regular `CompletionContributor` should be registered, which in turn should register a pattern for completion provider, which extends [`PolySymbolsCompletionProviderBase`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/completion/PolySymbolsCompletionProviderBase.kt).
 
+### Own References
+<primary-label ref="2026.3"/>
+
+References provided by `PsiPolySymbolReferenceProvider` are external references, which are contributed to a `PsiExternalReferenceHost` element by other languages or frameworks.
+If Poly Symbols should provide the language's own references of a PSI element,
+for example, when replacing a `PsiReferenceContributor` in a language implementation,
+build them with the `polySymbolOwnReferences()` function from
+[`PolySymbolOwnReferences.kt`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/references/PolySymbolOwnReferences.kt)
+and return them from `PsiElement.getOwnReferences()`.
+The element must implement the
+[`PolySymbolOwnReferenceHost`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/references/PolySymbolOwnReferenceHost.kt)
+marker interface:
+
+```kotlin
+class MyReferenceElementImpl(node: ASTNode) : ASTWrapperPsiElement(node), PolySymbolOwnReferenceHost {
+
+  override fun getOwnReferences(): Collection<PsiSymbolReference> =
+    polySymbolOwnReferences(this) {
+      resolveFromNameMatchQuery(MY_PROPERTIES, text)
+    }
+}
+```
+
+The builder provides the following methods:
+
+`resolveFromNameMatchQuery()`
+: Adds a reference resolved with a name match query for the given kind and name, optionally filtered.
+By default, the reference range starts at the beginning of the element and spans the name length.
+
+`reference()`
+: Adds a reference with the given range and kind, resolved with a custom resolver lambda.
+
+The references are resolved lazily and support only simple references to symbols of a particular kind.
+To use symbol patterns, use `PsiPolySymbolReferenceProvider` instead.
+If the own references of an element are not empty, they take precedence over the external references,
+so a PSI element should use one of the mechanisms only.
+
 ## Documentation, Navigation, Find Usages, and Rename Refactoring
 
 These platform features are based on the reference resolve, so once the reference is resolved to a `PolySymbol`, it is up to implementations of the interface to provide particular support.

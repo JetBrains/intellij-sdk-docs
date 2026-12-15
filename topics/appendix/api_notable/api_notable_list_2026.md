@@ -79,6 +79,12 @@ Settings Beta label is declared in XML
   A color settings page declared in `com.intellij.colorSettings` supports the same attribute.
   See [](settings_guide.md#table-of-attributes).
 
+Poly Symbols own references
+:
+  The new [`polySymbolOwnReferences()`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/references/PolySymbolOwnReferences.kt) function builds references to Poly Symbols, which a PSI element implementing `PolySymbolOwnReferenceHost` returns from `getOwnReferences()`.
+  It allows using Poly Symbols as the language's own reference resolution, instead of contributing external references.
+  See [](polysymbols_implementation.md#own-references).
+
 ## 2026.2
 
 ### IntelliJ Platform 2026.2

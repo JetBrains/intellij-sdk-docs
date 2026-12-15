@@ -94,6 +94,7 @@ New Kotlin DSLs simplify defining Poly Symbols programmatically:
 - [`polySymbolPattern()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/patterns/PolySymbolPatternDsl.kt) builds symbol patterns, see [](polysymbols_implementation.md#pattern-dsl).
 - [`polySymbol()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt) builds symbols without the need to define a dedicated class, see [](polysymbols_implementation.md#polysymbol-dsl).
 - [`polySymbolScope()` and `polySymbolScopeCached()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolScopeDsl.kt) build symbol scopes, see [](polysymbols_implementation.md#scope-dsl).
+- [`polySymbolCompoundScope()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolScopeDsl.kt) builds compound scopes, see [](polysymbols_implementation.md#compound-scope-dsl).
 
 ## 2026.1
 

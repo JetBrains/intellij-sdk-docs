@@ -362,6 +362,40 @@ The builder lambda can be invoked again in another read action, for example, whe
 Therefore, it must not capture PSI elements or symbols, and should use the holder from the builder receiver instead, like `element` in the example above.
 The cache of `polySymbolScopeCached()` scope is shared by scopes created with the same builder lambda, holder, and key.
 
+### Compound Scopes
+
+[`PolySymbolCompoundScope`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolCompoundScope.kt)
+is a special purpose scope, which provides other scopes.
+It is useful if the list of scopes depends on the location and requires querying the model with a `PolySymbolQueryExecutor`.
+It can be provided by a `PolySymbolQueryScopeContributor`, added as an additional scope to any query, or used to encapsulate logic related to building a list of scopes.
+
+A compound scope can be queried only through `PolySymbolQueryExecutor` and cannot contain other compound scopes.
+If a provided scope is a `PolySymbol`, its `queryScope` is used.
+
+#### Compound Scope DSL
+<primary-label ref="2026.2"/>
+
+To build a compound scope without creating a dedicated class, use the `polySymbolCompoundScope()` function from
+[`PolySymbolScopeDsl.kt`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolScopeDsl.kt).
+The `initialize()` block runs on each query.
+It has access to the `queryExecutor` and emits scopes with `add()`, `addAll()`, or the unary `+` operator:
+
+```kotlin
+fun createTagComponentScope(tag: XmlTag): PolySymbolCompoundScope =
+  polySymbolCompoundScope {
+    val tag by dependency(tag)
+    initialize {
+      queryExecutor.nameMatchQuery(MY_COMPONENTS, tag.name).run()
+        .forEach { addAll(it.queryScope) }
+    }
+  }
+```
+
+Similarly to the [PolySymbol DSL](#polysymbol-dsl), declare PSI elements and other objects used in the `initialize()` block with `dependency()`,
+so that the DSL can create a pointer to the scope.
+The builder also provides `priority()` and `requiresResolve()` methods.
+By default, the scope requires resolve and provides scopes only to query executors, which allow resolve.
+
 
 ## Model Queries
 

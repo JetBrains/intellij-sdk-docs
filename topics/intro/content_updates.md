@@ -33,6 +33,7 @@ Local History
 Poly Symbols
 : Update [](polysymbols_implementation.md) for 2026.2 and 2026.3: describe the Kotlin DSLs for defining [symbols](polysymbols_implementation.md#polysymbol-dsl), [patterns](polysymbols_implementation.md#pattern-dsl), and [scopes](polysymbols_implementation.md#scope-dsl),
   [symbol documentation](polysymbols_implementation.md#symbol-documentation), [own references](polysymbols_implementation.md#own-references), [semantic highlighting](polysymbols_implementation.md#semantic-highlighting), and [testing](polysymbols_implementation.md#testing).
+  Describe 2027.1 [package versions](polysymbols_context.md#package-versions), [static context rules](polysymbols_context.md#static-context-rules), [split mode](polysymbols_context.md#split-mode) context, and [static web symbols](polysymbols_web_types.md#static-web-symbols).
 
 Minor Changes and Additions
 :

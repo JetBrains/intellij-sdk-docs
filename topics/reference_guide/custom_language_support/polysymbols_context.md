@@ -23,6 +23,8 @@ If the location is a `VirtualFile`, the PSI tree will not be acquired, so the re
 This is expected.
 The `VirtualFile` location is used to, amongst others, determine a language to parse the file, so it cannot use a PSI tree.
 It must also be fast, since it's used during the indexing phase.
+Since 2026.3, checking the context on a `VirtualFile` location does not require a read action.
+Checking the context on a `PsiElement` location still requires a read action.
 
 Usually, the coding assistance logic is working with `PsiElement`, so it should be provided as the location at which context is checked.
 It is important, though, to remember that the language of the file might only be substituted if a context is detected on `VirtualFile` level.

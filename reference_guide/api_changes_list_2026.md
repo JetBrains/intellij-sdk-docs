@@ -196,6 +196,13 @@ Migrate to [Kotlin UI DSL](kotlin_ui_dsl.md).
 `com.intellij.ui.layout.RowBuilder` class removed
 : Migrate to [Kotlin UI DSL](kotlin_ui_dsl.md).
 
+#### PolySymbols 2026.3
+
+`com.intellij.polySymbols.webTypes.filters.PolySymbolFilter` class moved to package `com.intellij.polySymbols.patterns`
+: Use [`PolySymbolFilter`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/patterns/PolySymbolFilter.kt) from the new package.
+The `PolySymbolFilter.get()` companion method was removed.
+Implementations registered in the `com.intellij.polySymbols.webTypes.filter` extension point need to update only the import.
+
 ### Java Plugin 2026.3
 
 `com.intellij.openapi.module.StdModuleTypes` class removed

@@ -421,3 +421,13 @@ To support a package manager, implement `PolyContextPackageManager` instead, see
 The `Result` object contains also a `modificationTrackers` set field, which is used to track when the cached results should be recalculated.
 It is crucial to have as few trackers as possible and refresh the cache as seldom as possible because the results are used in every call to the `PolyContext.get()` method.
 
+
+## Split Mode
+<primary-label ref="2027.1"/>
+
+In [split mode](split_mode_and_remote_development.md), the backend sends the context of each file opened on the frontend, and sends it again when the context changes.
+On the frontend, `PolyContext.get()` checks the context providers registered on the frontend first, then the context received from the backend, and then the local context discovery.
+Directories and files not opened on the frontend do not receive the context from the backend.
+When the context of a parsed file changes, the frontend reparses the file, because the context can change its lexer and highlighting.
+
+The backend also sends the versions of the [registered packages](#querying-package-versions) for each opened file.

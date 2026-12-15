@@ -69,6 +69,8 @@ However, implementations are free to define other modifiers using `PolySymbolMod
 If the symbol is
 [`PsiLinkedPolySymbol`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/search/PsiLinkedPolySymbol.kt)
 (see [](#psilinkedpolysymbol)), then `psiContext` is equal to `linkedElement`.
+Since 2026.2, query executors filter out symbols with an invalid `psiContext` and log an error,
+which includes the scope that provided the symbol and the origin of the scope, to help find the source of the problem.
 
 `presentation`
 : Returns

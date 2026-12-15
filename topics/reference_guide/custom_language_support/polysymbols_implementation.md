@@ -386,6 +386,30 @@ Set to `false` if the scope does not need to resolve references to compute its s
 `filterCodeCompletions()`, `filterNameMatches()`
 : Filter code completion items and name match query results provided by the scope.
 
+`partialMatchingSupport()`
+: Only in `polySymbolScopeCached()`, since 2026.3.
+Provides a faster path for name match queries, which looks up symbols directly, for example, in an index, instead of building the whole cache of symbols first.
+Use it only if the full set of symbols is expensive to compute, for example, when it spans the whole project.
+Inside the block, call `provideMatchingSymbols()` with the cache dependencies of the lookup results and the lookup lambda, which is called for each name variant needed to resolve a query.
+If the block does not call `provideMatchingSymbols()`, the scope uses the full cache.
+The overloads accepting cache dependencies cache the result of the block with the dependencies, while the block of the overload without them is evaluated once per scope instance.
+See also `PolySymbolScopeWithCache.partialMatchingSupport`.
+
+: ```kotlin
+  polySymbolScopeCached(project) {
+    provides(MY_CLASSES)
+    initialize {
+      cacheDependencies(PsiModificationTracker.getInstance(project))
+      addAll(findAllMyClassSymbols(project))
+    }
+    partialMatchingSupport {
+      provideMatchingSymbols(PsiModificationTracker.getInstance(project)) { kind, name ->
+        findMyClassSymbolsByName(project, name)
+      }
+    }
+  }
+  ```
+
 The builder lambda can be invoked again in another read action, for example, when the pointer to the scope is dereferenced.
 Therefore, it must not capture PSI elements or symbols, and should use the holder from the builder receiver instead, like `element` in the example above.
 The cache of `polySymbolScopeCached()` scope is shared by scopes created with the same builder lambda, holder, and key.

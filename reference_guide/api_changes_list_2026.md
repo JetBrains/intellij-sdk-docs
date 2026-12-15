@@ -282,6 +282,10 @@ Additionally, the `source` property was renamed to `linkedElement`.
 `com.intellij.polySymbols.search.PsiSourcedPolySymbolRequestResultProcessor` class renamed to `com.intellij.polySymbols.search.PsiLinkedPolySymbolRequestResultProcessor`
 : Use [`PsiLinkedPolySymbolRequestResultProcessor`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/search/PsiLinkedPolySymbolRequestResultProcessor.kt) instead.
 
+The `com.intellij.polySymbols.psiSourcedSymbol` and `com.intellij.polySymbols.psiSourcedSymbolProvider` extension points were renamed to `com.intellij.polySymbols.psiLinkedSymbol` and `com.intellij.polySymbols.psiLinkedSymbolProvider`.
+Update the extension registrations in <path>plugin.xml</path>.
+See [](polysymbols_implementation.md#psilinkedpolysymbol).
+
 `com.intellij.polySymbols.documentation.PolySymbolDocumentationProvider` class removed
 : Use the [`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt) overload accepting `PolySymbolDocumentationTarget.PresentationProvider` and a builder lambda instead.
 To load icons for images in the documentation, call `PolySymbolDocumentationBuilder.iconProvider()` in the builder lambda.

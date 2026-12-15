@@ -67,8 +67,8 @@ However, implementations are free to define other modifiers using `PolySymbolMod
 `psiContext`
 : A `PsiElement`, which is a file or an element, which can be used to roughly locate the source of the symbol within a project to provide a context for loading additional information, like types.
 If the symbol is
-[`PsiLinkedPolySymbolProvider`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/search/PsiLinkedPolySymbolProvider.kt)
-(see [](#psilinkedpolysymbolprovider)), then `psiContext` is equal to `linkedElement` (`linkedElement` name exists since 2026.2; before, it was `source`).
+[`PsiLinkedPolySymbol`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/search/PsiLinkedPolySymbol.kt)
+(see [](#psilinkedpolysymbol)), then `psiContext` is equal to `linkedElement`.
 
 `presentation`
 : Returns
@@ -86,7 +86,7 @@ use the `presentation` property.
 `searchTarget`
 : Implement to provide usage search for the symbol.
 In most cases the implementation would simply call `PolySymbolSearchTarget.create`.
-Do not implement for symbols linked with a PSI element, see [](#psilinkedpolysymbolprovider).
+Do not implement for symbols linked with a PSI element, see [](#psilinkedpolysymbol).
 
 : Symbol can also implement `SearchTarget` directly and override its methods, in which case `PolySymbolSearchTarget` returned by `searchTarget` property is ignored.
 If the returned target is not a `PolySymbolSearchTarget`, a dedicated `UsageSearcher` needs to be implemented to handle it.
@@ -94,7 +94,7 @@ If the returned target is not a `PolySymbolSearchTarget`, a dedicated `UsageSear
 `renameTarget`
 : Implement to provide rename refactoring for the symbol.
 In most cases the implementation would simply call `PolySymbolRenameTarget.create`.
-Do not implement for symbols linked with a PSI element, see [](#psilinkedpolysymbolprovider).
+Do not implement for symbols linked with a PSI element, see [](#psilinkedpolysymbol).
 
 : Symbol can also implement `RenameTarget` directly and override its methods, in which case `PolySymbolRenameTarget` returned by `renameTarget` property is ignored.
 If the returned target is not a `PolySymbolRenameTarget`, a dedicated `RenameUsageSearcher` needs to be implemented to handle it.
@@ -209,7 +209,7 @@ Additionally, call one of the following methods to make the built symbol impleme
 The pattern is defined with the [pattern DSL](#pattern-dsl).
 
 `linkWithPsiElement()`
-: Makes the symbol a [`PsiLinkedPolySymbol`](#psilinkedpolysymbolprovider).
+: Makes the symbol a [`PsiLinkedPolySymbol`](#psilinkedpolysymbol).
 
 `declaredInPsi()`
 : Makes the symbol a [`PolySymbolDeclaredInPsi`](#declarations).
@@ -218,15 +218,15 @@ The methods are mutually exclusive.
 With `linkWithPsiElement()` and `declaredInPsi()`, the framework provides the PSI context, usage search, and rename refactoring,
 so calling `psiContext()`, `searchTarget()`, or `renameTarget()` results in an exception.
 
-## `PsiLinkedPolySymbolProvider`
+## `PsiLinkedPolySymbol`
 
-> `PsiSourcedPolySymbol` was renamed to `PsiLinkedPolySymbolProvider` in 2026.2.
-> See the [incompatible changes list](api_changes_list_2026.md) for related breaking changes.
+> In 2026.2, `PsiSourcedPolySymbol` was renamed to `PsiLinkedPolySymbol`, and its `source` property was renamed to `linkedElement`.
+> See the [incompatible changes list](api_changes_list_2026.md#polysymbols-20262) for related breaking changes.
 >
 {style="note"}
 
 A symbol should implement
-[`PsiLinkedPolySymbolProvider`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/search/PsiLinkedPolySymbolProvider.kt)
+[`PsiLinkedPolySymbol`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/search/PsiLinkedPolySymbol.kt)
 if its declaration is a regular `PsiElement`, for example, a variable or a declared type.
 Once a symbol implements this interface, it can be searched and refactored together with the PSI element declaration:
 - When usages of the PSI element are searched for, or the element is renamed,
@@ -244,11 +244,29 @@ In case a symbol is:
 
 then, a contribution of a dedicated declaration provider instead of implementing this interface is recommended.
 
+Register the class of the linked element, or one of its superclasses, as a host in the
+<include from="snippets.topic" element-id="epLink"><var name="ep" value="com.intellij.polySymbols.psiLinkedSymbol"/></include> extension point:
+
+```xml
+<extensions defaultExtensionNs="com.intellij">
+  <polySymbols.psiLinkedSymbol host="com.example.psi.MyDeclaration"/>
+</extensions>
+```
+
+Since 2026.2, an error is logged if the linked element class is not registered.
+
+If the symbol name can differ from the linked element name, for example, because of
+[`PolySymbolNameConversionRules`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolNameConversionRules.kt),
+implement
+[`PsiLinkedPolySymbolProvider`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/search/PsiLinkedPolySymbolProvider.kt)
+and register it in the <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.polySymbols.psiLinkedSymbolProvider"/></include>.
+It returns the symbols linked with a PSI element, so that the framework can search for usages of all the symbol name variants when the usage search or rename refactoring is invoked on the PSI element.
+
 ### Properties
-{#psilinkedpolysymbolprovider-properties}
+{#psilinkedpolysymbol-properties}
 
 {style="full"}
-`source`
+`linkedElement`
 : The `PsiElement`, which is the symbol declaration.
 
 ## `PolySymbolWithPattern`
@@ -576,7 +594,7 @@ Each time a symbol is matched, the list returned by `queryScope` property is add
 ## Declarations
 
 To provide locations of declarations of Poly Symbols, which are not
-[`PsiLinkedPolySymbolProvider`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/search/PsiLinkedPolySymbolProvider.kt)s,
+[`PsiLinkedPolySymbol`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/search/PsiLinkedPolySymbol.kt)s,
 a dedicated
 [`PolySymbolDeclarationProvider`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/declarations/PolySymbolDeclarationProvider.kt)
 should be registered.

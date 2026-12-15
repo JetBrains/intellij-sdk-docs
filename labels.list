@@ -82,6 +82,9 @@
   <primary-label id="2026.3" short-name="2026.3+" name="2026.3+">
     Available in IDE version 2026.3 or later
   </primary-label>
+  <primary-label id="2027.1" short-name="2027.1+" name="2027.1+">
+    Available in IDE version 2027.1 or later
+  </primary-label>
 
   <primary-label id="gradle-plugin-2.7.0" short-name="2.7.0+" name="2.7.0+">
     Available in IntelliJ Platform Gradle Plugin version 2.7.0 or later

@@ -310,6 +310,10 @@ Use the returned symbol as a `PolySymbol`.
 : `ReferencingPolySymbol` is now an object, which builds the symbol with the [`polySymbol()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt) DSL.
 Use the returned symbol as a `PolySymbol`.
 
+`com.intellij.polySymbols.testFramework.WebTestUtilKt` class renamed to `com.intellij.polySymbols.testFramework.PolySymbolsTestUtilKt`
+: The test utility functions were moved to [`PolySymbolsTestUtil.kt`](%gh-ic%/platform/polySymbols/testFramework/com/intellij/polySymbols/testFramework/PolySymbolsTestUtil.kt).
+The package of the functions did not change, so only Java code calling them through the `WebTestUtilKt` class needs to be updated.
+
 ### Kotlin Plugin 2026.2
 
 #### K1 Plugin Removal

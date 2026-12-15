@@ -683,3 +683,55 @@ To provide a custom presentation of the documentation target, use the `create()`
 Poly Symbol framework supports semantic highlighting of symbols.
 The simplest method is to return the name of `TextAttributesKey` from the `PolySymbol.get` method, when `PolySymbol.PROP_IJ_TEXT_ATTRIBUTES_KEY` property value is requested.
 For a more generic approach, `PolySymbolHighlightingCustomizer` may be implemented.
+
+## Testing
+<primary-label ref="2026.2"/>
+
+The Poly Symbols test framework provides a base test case and utilities for testing Poly Symbols integrations.
+To use it, add the `TestFrameworkType.Plugin.PolySymbols` [test framework](tools_intellij_platform_gradle_plugin_types.md#TestFrameworkType) dependency.
+
+Extend
+[`PolySymbolsTestCase`](%gh-ic%/platform/polySymbols/testFramework/com/intellij/polySymbols/testFramework/PolySymbolsTestCase.kt)
+and provide the following properties:
+
+`testDataRoot`, `testCasePath`
+: The test data directory and the path of the test case data within it.
+The test data path is `$testDataRoot/$testCasePath`.
+
+`defaultExtension`
+: The extension of the test files.
+By default, each test configures the `<test name>.<defaultExtension>` file.
+
+`defaultDependencies`
+: The dependencies to configure by default for each test, used by subclasses.
+Return an empty map if the tests do not need any.
+
+```kotlin
+class MyFrameworkHighlightingTest : PolySymbolsTestCase() {
+  override val testDataRoot: String = "src/test/testData"
+  override val testCasePath: String = "highlighting"
+  override val defaultExtension: String = "html"
+  override val defaultDependencies: Map<String, String> = emptyMap()
+
+  fun testDirectives() = doHighlightingTest()
+
+  fun testDirectiveRename() = doSymbolRenameTest("newName", dir = false)
+}
+```
+
+The test case provides `do*Test()` methods for testing common features, for example,
+`doHighlightingTest()`, `doLookupTest()`, `doEditorTypingTest()`, `doGotoDeclarationTest()`, `doFindUsagesTest()`, `doUsageHighlightingTest()`, or `doSymbolRenameTest()`.
+Each method can be configured to use a single file or a whole directory of test data,
+and accepts a list of [`PolySymbolsTestConfigurator`](%gh-ic%/platform/polySymbols/testFramework/com/intellij/polySymbols/testFramework/PolySymbolsTestConfigurator.kt)s to configure the test fixture, for example, to set up project dependencies.
+For other scenarios, call `doConfiguredTest()` with a lambda running the test on the configured `CodeInsightTestFixture`.
+
+[`PolySymbolsTestUtil.kt`](%gh-ic%/platform/polySymbols/testFramework/com/intellij/polySymbols/testFramework/PolySymbolsTestUtil.kt)
+provides `CodeInsightTestFixture` extension functions for testing features based on the Symbol API,
+like `symbolAtCaret()`, `resolveSymbolReference()`, `usagesAtCaret()`, `renameSymbolAtCaret()`, `checkLookupItems()`, or `checkDocumentationAtCaret()`.
+Functions accepting a signature, like `resolveSymbolReference()`, locate the position by a text fragment of the configured file with the `<caret>` marker, for example, `"v-<caret>on"`.
+If no symbol is found at the caret, `usagesAtCaret()` and `renameSymbolAtCaret()` fall back to the classic PSI-based usage search and rename refactoring,
+so the tests work for both features migrated to Poly Symbols and features not migrated yet.
+
+> Before 2026.2, the utility functions were located in `WebTestUtil.kt`, and the base test case was available only for web frameworks as `WebFrameworkTestCase` in the JavaScript test framework.
+>
+{style="note"}

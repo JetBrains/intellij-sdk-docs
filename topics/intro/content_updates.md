@@ -30,6 +30,10 @@ Diff
 Local History
 : Add a new page about the [](local_history.md) API describing how to group changes, put labels, revert to a label, and read earlier file content.
 
+Poly Symbols
+: Update [](polysymbols_implementation.md) for 2026.2 and 2026.3: describe the Kotlin DSLs for defining [symbols](polysymbols_implementation.md#polysymbol-dsl), [patterns](polysymbols_implementation.md#pattern-dsl), and [scopes](polysymbols_implementation.md#scope-dsl),
+  [symbol documentation](polysymbols_implementation.md#symbol-documentation), [own references](polysymbols_implementation.md#own-references), [semantic highlighting](polysymbols_implementation.md#semantic-highlighting), and [testing](polysymbols_implementation.md#testing).
+
 Minor Changes and Additions
 :
 - Update the [](vcs_integration_for_plugins.md) page: add diagrams of the key classes and the local changes refresh, list the providers returned by `AbstractVcs`, describe the `com.intellij.vcs` extension point attributes and the extension points for unversioned and ignored files, and fix outdated API references.

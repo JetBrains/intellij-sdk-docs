@@ -86,6 +86,7 @@ use the `presentation` property.
 `searchTarget`
 : Implement to provide usage search for the symbol.
 In most cases the implementation would simply call `PolySymbolSearchTarget.create`.
+Do not implement for symbols linked with a PSI element, see [](#psilinkedpolysymbolprovider).
 
 : Symbol can also implement `SearchTarget` directly and override its methods, in which case `PolySymbolSearchTarget` returned by `searchTarget` property is ignored.
 If the returned target is not a `PolySymbolSearchTarget`, a dedicated `UsageSearcher` needs to be implemented to handle it.
@@ -93,6 +94,7 @@ If the returned target is not a `PolySymbolSearchTarget`, a dedicated `UsageSear
 `renameTarget`
 : Implement to provide rename refactoring for the symbol.
 In most cases the implementation would simply call `PolySymbolRenameTarget.create`.
+Do not implement for symbols linked with a PSI element, see [](#psilinkedpolysymbolprovider).
 
 : Symbol can also implement `RenameTarget` directly and override its methods, in which case `PolySymbolRenameTarget` returned by `renameTarget` property is ignored.
 If the returned target is not a `PolySymbolRenameTarget`, a dedicated `RenameUsageSearcher` needs to be implemented to handle it.
@@ -226,7 +228,15 @@ so calling `psiContext()`, `searchTarget()`, or `renameTarget()` results in an e
 A symbol should implement
 [`PsiLinkedPolySymbolProvider`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/search/PsiLinkedPolySymbolProvider.kt)
 if its declaration is a regular `PsiElement`, for example, a variable or a declared type.
-Once a symbol implements this interface, it can be searched and refactored together with the PSI element declaration.
+Once a symbol implements this interface, it can be searched and refactored together with the PSI element declaration:
+- When usages of the PSI element are searched for, or the element is renamed,
+  references resolving to the symbol, which linked element is equivalent to the PSI element, are recognized as usages of the element.
+- When usages of the symbol are searched for, or the symbol is renamed, the usage search or rename refactoring is also run for the linked PSI element.
+
+The symbol should not override the `searchTarget` and `renameTarget` properties, as the framework handles both features based on the linked PSI element.
+Since 2026.2, if the linked element is a `PsiNamedElement`, the framework provides a default `PolySymbolSearchTarget` for the symbol,
+so the usage search works the same way as for the PSI element.
+
 In case a symbol is:
 - a part of `PsiElement` (for instance, being part of a string literal)
 - spans multiple PSI elements

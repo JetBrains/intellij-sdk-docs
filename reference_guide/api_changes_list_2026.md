@@ -282,6 +282,22 @@ Additionally, the `source` property was renamed to `linkedElement`.
 `com.intellij.polySymbols.search.PsiSourcedPolySymbolRequestResultProcessor` class renamed to `com.intellij.polySymbols.search.PsiLinkedPolySymbolRequestResultProcessor`
 : Use [`PsiLinkedPolySymbolRequestResultProcessor`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/search/PsiLinkedPolySymbolRequestResultProcessor.kt) instead.
 
+`com.intellij.polySymbols.documentation.PolySymbolDocumentationProvider` class removed
+: Use the [`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt) overload accepting `PolySymbolDocumentationTarget.PresentationProvider` and a builder lambda instead.
+To load icons for images in the documentation, call `PolySymbolDocumentationBuilder.iconProvider()` in the builder lambda.
+
+`com.intellij.polySymbols.documentation.PolySymbolDocumentation.build(Function1)` method removed
+: The documentation target created with [`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt) renders the documentation.
+To load icons for images in the documentation, call `PolySymbolDocumentationBuilder.iconProvider()` in the builder lambda.
+
+`com.intellij.polySymbols.documentation.PolySymbolDocumentationBuilder.build()` method removed
+: Use [`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt) or `PolySymbolDocumentation.create()`, which build the documentation from the builder lambda.
+
+Properties of [`PolySymbolDocumentationBuilder`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationBuilder.kt) were removed, as their names often conflicted with local variables.
+Use the builder methods to set the values, for example, call `description(value)` instead of assigning `description = value`.
+To reuse the documentation of another symbol, call `copyFrom()`.
+See [](polysymbols_implementation.md#symbol-documentation).
+
 ### Kotlin Plugin 2026.2
 
 #### K1 Plugin Removal

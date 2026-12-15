@@ -136,8 +136,11 @@ E.g., to provide custom presentation for a symbol, implement getter for `PolySym
 : Used by the Poly Symbols framework to get a [`DocumentationTarget`](%gh-ic%/platform/lang-impl/src/com/intellij/platform/backend/documentation/DocumentationTarget.kt), which handles documentation rendering for the symbol.
 The additional ` location ` parameter allows calculating more specific properties for the symbol documentation, like inferred generic parameters.
 
-: By default, the `PolySymbolDocumentationTarget.create` method should be used to build the documentation target for the symbol.
+: By default, the
+[`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt)
+method should be used to build the documentation target for the symbol.
 It allows for documentation to be further customized by [`PolySymbolDocumentationCustomizer`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationCustomizer.kt)s.
+See [](#symbol-documentation) for details.
 
 `getNavigationTargets(project: Project)`
 : Override to provide navigation targets for the symbol.
@@ -388,6 +391,57 @@ A regular `CompletionContributor` should be registered, which in turn should reg
 These platform features are based on the reference resolve, so once the reference is resolved to a `PolySymbol`, it is up to implementations of the interface to provide particular support.
 Override `getDocumentationTarget`, `getNavigationTargets` methods, or `searchTarget`, `renameTarget` properties to inform the platform about how it should use the symbol.
 To customize symbols documentation generically, [`PolySymbolDocumentationCustomizer`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationCustomizer.kt) should be implemented.
+
+### Symbol Documentation
+
+To provide documentation for a symbol, override `getDocumentationTarget()` and build the target with
+[`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt).
+The builder lambda receives a
+[`PolySymbolDocumentationBuilder`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationBuilder.kt)
+as the receiver, prefilled with default values based on the symbol properties, like `name`, `apiStatus`, or `icon`:
+
+```kotlin
+override fun getDocumentationTarget(location: PsiElement?): DocumentationTarget =
+  PolySymbolDocumentationTarget.create(this, location) { symbol, location ->
+    description(symbol.description)
+    docUrl(symbol.docUrl)
+    defaultValue(symbol.defaultValue)
+    library(symbol.library)
+  }
+```
+
+The documentation is built lazily, possibly in another read action, with the symbol and location dereferenced from pointers.
+Therefore, the builder lambda must use only its `symbol` and `location` parameters
+and must not capture the enclosing symbol instance (`this`) or any variables from the enclosing scope.
+In tests, internal mode, and EAP builds, an error is logged if the lambda captures the enclosing instance or method parameters.
+
+Use the builder methods, like `description()`, `definition()`, `docUrl()`, `descriptionSection()`, or `footnote()`, to set the documentation parts.
+
+> Before 2026.2, `PolySymbolDocumentationBuilder` also exposed properties for reading and writing the values.
+> They were removed, as their names often conflicted with local variables and properties of the enclosing symbol.
+>
+{style="note"}
+
+Since 2026.2, the builder also provides the following methods:
+
+`copyFrom(other: PolySymbol?)`
+: Replaces the builder contents with the documentation of the other symbol.
+It is useful when a symbol wraps or delegates to another symbol.
+Call the method at the beginning of the lambda, and then override selected values.
+Returns `false` if the other symbol is `null` or if its documentation target was not created with `PolySymbolDocumentationTarget.create()`.
+
+: ```kotlin
+  PolySymbolDocumentationTarget.create(this, location) { symbol, location ->
+    copyFrom(symbol.delegate)
+    library(symbol.library)
+  }
+  ```
+
+`iconProvider(provider: (String) -> Icon?)`
+: Registers a provider of icons for images with relative paths in the documentation HTML, for example, `<img src="icons/my-icon.svg"/>`.
+The first non-null icon returned by the registered providers is rendered.
+
+To provide a custom presentation of the documentation target, use the `create()` overload accepting a `PolySymbolDocumentationTarget.PresentationProvider` (since 2026.2).
 
 ## Semantic highlighting
 

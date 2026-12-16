@@ -104,3 +104,31 @@ override fun rootsChanged(event: ModuleRootEvent) {
 
 In this example, `invalidateCaches()` completes before the listener returns.
 The `refreshUi()` call runs later on EDT, after the disposal check.
+
+#### File Editor Close Notifications
+
+Editors of a deleted file now close after the VFS deletion completes, not before it.
+As a result, `com.intellij.openapi.fileEditor.FileEditorManagerListener.fileClosed()` and `com.intellij.openapi.fileEditor.FileEditorManagerListener.Before.beforeFileClosed()` can receive an invalid `com.intellij.openapi.vfs.VirtualFile` (`VirtualFile.isValid()` returns `false`).
+
+Check `VirtualFile.isValid()` before accessing the file's content, children, PSI, or document.
+Keep cleanup that only uses the `VirtualFile` reference as a key, such as removing entries from caches or maps, outside the validity check so deleted files do not leak state.
+
+For example:
+
+```kotlin
+override fun fileClosed(source: FileEditorManager, file: VirtualFile) {
+  removeCachedState(file) // runs even if the file was deleted
+
+  if (!file.isValid) {
+    return
+  }
+
+  val document = FileDocumentManager.getInstance().getCachedDocument(file)
+  if (document != null) {
+    processDocument(document)
+  }
+}
+```
+
+In this example, `removeCachedState()` still releases per-file state when a deleted file closes.
+The document lookup runs only when `file.isValid` is `true`.

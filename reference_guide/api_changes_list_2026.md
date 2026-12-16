@@ -196,6 +196,13 @@ Migrate to [Kotlin UI DSL](kotlin_ui_dsl.md).
 `com.intellij.ui.layout.RowBuilder` class removed
 : Migrate to [Kotlin UI DSL](kotlin_ui_dsl.md).
 
+#### PolySymbols 2026.3
+
+`com.intellij.polySymbols.webTypes.filters.PolySymbolFilter` class moved to package `com.intellij.polySymbols.patterns`
+: Use [`PolySymbolFilter`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/patterns/PolySymbolFilter.kt) from the new package.
+The `PolySymbolFilter.get()` companion method was removed.
+Implementations registered in the `com.intellij.polySymbols.webTypes.filter` extension point need to update only the import.
+
 ### Java Plugin 2026.3
 
 `com.intellij.openapi.module.StdModuleTypes` class removed
@@ -281,6 +288,38 @@ Additionally, the `source` property was renamed to `linkedElement`.
 
 `com.intellij.polySymbols.search.PsiSourcedPolySymbolRequestResultProcessor` class renamed to `com.intellij.polySymbols.search.PsiLinkedPolySymbolRequestResultProcessor`
 : Use [`PsiLinkedPolySymbolRequestResultProcessor`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/search/PsiLinkedPolySymbolRequestResultProcessor.kt) instead.
+
+The `com.intellij.polySymbols.psiSourcedSymbol` and `com.intellij.polySymbols.psiSourcedSymbolProvider` extension points were renamed to `com.intellij.polySymbols.psiLinkedSymbol` and `com.intellij.polySymbols.psiLinkedSymbolProvider`.
+Update the extension registrations in <path>plugin.xml</path>.
+See [](polysymbols_implementation.md#psilinkedpolysymbol).
+
+`com.intellij.polySymbols.documentation.PolySymbolDocumentationProvider` class removed
+: Use the [`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt) overload accepting `PolySymbolDocumentationTarget.PresentationProvider` and a builder lambda instead.
+To load icons for images in the documentation, call `PolySymbolDocumentationBuilder.iconProvider()` in the builder lambda.
+
+`com.intellij.polySymbols.documentation.PolySymbolDocumentation.build(Function1)` method removed
+: The documentation target created with [`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt) renders the documentation.
+To load icons for images in the documentation, call `PolySymbolDocumentationBuilder.iconProvider()` in the builder lambda.
+
+`com.intellij.polySymbols.documentation.PolySymbolDocumentationBuilder.build()` method removed
+: Use [`PolySymbolDocumentationTarget.create()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationTarget.kt) or `PolySymbolDocumentation.create()`, which build the documentation from the builder lambda.
+
+Properties of [`PolySymbolDocumentationBuilder`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/documentation/PolySymbolDocumentationBuilder.kt) were removed, as their names often conflicted with local variables.
+Use the builder methods to set the values, for example, call `description(value)` instead of assigning `description = value`.
+To reuse the documentation of another symbol, call `copyFrom()`.
+See [](polysymbols_implementation.md#symbol-documentation).
+
+`com.intellij.polySymbols.utils.MappedPolySymbol.create(PolySymbolKind, String, PolySymbolQualifiedName[], PolySymbol.Priority)` method return type changed from `com.intellij.polySymbols.utils.MappedPolySymbol` to `com.intellij.polySymbols.PolySymbol`
+: `MappedPolySymbol` is now an object, which builds the symbol with the [`polySymbol()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt) DSL.
+Use the returned symbol as a `PolySymbol`.
+
+`com.intellij.polySymbols.utils.ReferencingPolySymbol.create(PolySymbolKind, String, PolySymbolKind[], PolySymbol.Priority, List)` method return type changed from `com.intellij.polySymbols.utils.ReferencingPolySymbol` to `com.intellij.polySymbols.PolySymbol`
+: `ReferencingPolySymbol` is now an object, which builds the symbol with the [`polySymbol()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt) DSL.
+Use the returned symbol as a `PolySymbol`.
+
+`com.intellij.polySymbols.testFramework.WebTestUtilKt` class renamed to `com.intellij.polySymbols.testFramework.PolySymbolsTestUtilKt`
+: The test utility functions were moved to [`PolySymbolsTestUtil.kt`](%gh-ic%/platform/polySymbols/testFramework/com/intellij/polySymbols/testFramework/PolySymbolsTestUtil.kt).
+The package of the functions did not change, so only Java code calling them through the `WebTestUtilKt` class needs to be updated.
 
 ### Kotlin Plugin 2026.2
 

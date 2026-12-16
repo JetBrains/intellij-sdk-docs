@@ -79,6 +79,12 @@ Settings Beta label is declared in XML
   A color settings page declared in `com.intellij.colorSettings` supports the same attribute.
   See [](settings_guide.md#table-of-attributes).
 
+Poly Symbols own references
+:
+  The new [`polySymbolOwnReferences()`](%gh-ic%/platform/polySymbols/backend/src/com/intellij/polySymbols/references/PolySymbolOwnReferences.kt) function builds references to Poly Symbols, which a PSI element implementing `PolySymbolOwnReferenceHost` returns from `getOwnReferences()`.
+  It allows using Poly Symbols as the language's own reference resolution, instead of contributing external references.
+  See [](polysymbols_implementation.md#own-references).
+
 ## 2026.2
 
 ### IntelliJ Platform 2026.2
@@ -87,6 +93,14 @@ Asynchronous `VirtualFile` content saving
 :
 [`VirtualFile`](%gh-ic%/platform/core-api/src/com/intellij/openapi/vfs/VirtualFile.java) content updates via `getOutputStream()` or `setBinaryContent()` can now be postponed – the actual file on disk may be modified with some delay.
 See [](virtual_file.md#when-are-virtualfile-changes-persisted-on-disk-and-loaded-from-disk-to-vfs) for more details.
+
+Poly Symbols Kotlin DSLs
+:
+New Kotlin DSLs simplify defining Poly Symbols programmatically:
+- [`polySymbolPattern()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/patterns/PolySymbolPatternDsl.kt) builds symbol patterns, see [](polysymbols_implementation.md#pattern-dsl).
+- [`polySymbol()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/PolySymbolDsl.kt) builds symbols without the need to define a dedicated class, see [](polysymbols_implementation.md#polysymbol-dsl).
+- [`polySymbolScope()` and `polySymbolScopeCached()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolScopeDsl.kt) build symbol scopes, see [](polysymbols_implementation.md#scope-dsl).
+- [`polySymbolCompoundScope()`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/query/PolySymbolScopeDsl.kt) builds compound scopes, see [](polysymbols_implementation.md#compound-scope-dsl).
 
 ## 2026.1
 

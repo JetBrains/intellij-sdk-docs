@@ -23,6 +23,8 @@ If the location is a `VirtualFile`, the PSI tree will not be acquired, so the re
 This is expected.
 The `VirtualFile` location is used to, amongst others, determine a language to parse the file, so it cannot use a PSI tree.
 It must also be fast, since it's used during the indexing phase.
+Since 2026.3, checking the context on a `VirtualFile` location does not require a read action.
+Checking the context on a `PsiElement` location still requires a read action.
 
 Usually, the coding assistance logic is working with `PsiElement`, so it should be provided as the location at which context is checked.
 It is important, though, to remember that the language of the file might only be substituted if a context is detected on `VirtualFile` level.
@@ -219,6 +221,8 @@ If context rules are tied to the presence of some NPM dependency, use the depend
 
 If context rules should always be loaded, then any name (preferably not used by any dependency) should be used for the dependency and the `enableByDefault` attribute set to `true`.
 
+Since 2027.1, define the context rules of a plugin as [static context rules](#static-context-rules) instead.
+
 ### `PolyContextRulesProvider`
 
 Context rules can also be provided dynamically through [`PolyContextRulesProvider`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/context/PolyContextRulesProvider.kt).
@@ -227,6 +231,130 @@ To do that, register a [`PolySymbolQueryConfigurator`](%gh-ic%/platform/polySymb
 through <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.polySymbols.queryConfigurator"/></include> and implement `getContextRulesProviders()`.
 It is important that the results are stable,
 because any unexpected change in the rules will cause rescanning of the project, dropping of all caches and restarting code analysis.
+
+#### Static Context Rules
+<primary-label ref="2027.1"/>
+
+For rules that never change, create the provider with `PolyContextRulesProvider.create()`.
+The same provider instance can be shared by all projects.
+The builder reuses the syntax of [`PolyContextKindRules`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/context/PolyContextKindRules.kt) for each context kind:
+
+```kotlin
+private val MY_RULES = PolyContextRulesProvider.create {
+  contextKind(KIND_FRAMEWORK) {
+    contextName("my-framework") {
+      enabledWhen {
+        pkgManagerDependencies("node-packages", listOf("my-framework"))
+        fileExtensions(listOf("myf"))
+      }
+    }
+  }
+}
+
+class MyQueryConfigurator : PolySymbolQueryConfigurator {
+  override fun getContextRulesProviders(project: Project, dir: VirtualFile): List<PolyContextRulesProvider> =
+    listOf(MY_RULES)
+}
+```
+
+The order of the context names of a kind matters: if several context names have the same proximity, the first one wins.
+Static context rules replace the `contexts-config` and `framework-config` of a Web Types file shipped with a plugin.
+
+## Package Versions
+<primary-label ref="2027.1"/>
+
+`PolyContext.getPackageVersion()` returns the version of a package dependency at a location, for example, the version of the `@angular/core` Node.js package.
+Use it instead of context rules that only check the version of a package, or instead of reading the files of a package manager directly.
+
+### Querying Package Versions
+
+[`PolyContextPackage`](%gh-ic-master%/platform/polySymbols/shared/src/com/intellij/polySymbols/context/PolyContextPackage.kt) identifies a package by its package manager and its name.
+The plugin that supports a package manager declares a typed [`PolyContextPackageManagerId`](%gh-ic-master%/platform/polySymbols/shared/src/com/intellij/polySymbols/context/PolyContextPackageManagerId.kt) constant.
+Its `pkg()` method creates a package:
+
+```kotlin
+val MY_LIB = MY_PACKAGE_MANAGER.pkg("my-lib")
+
+// requires a read action
+val versionAtElement = PolyContext.getPackageVersion(MY_LIB, psiElement)
+
+// does not require a read action
+val versionInFile = PolyContext.getPackageVersion(MY_LIB, virtualFile, project)
+```
+
+The method returns `null` if the package is not found.
+Otherwise, it returns the version from the package declaration or installation with the lowest [proximity](#context-proximity) to the location.
+The package manager defines the version type, which implements [`PolyContextPackageVersion`](%gh-ic-master%/platform/polySymbols/shared/src/com/intellij/polySymbols/context/PolyContextPackageVersion.kt) with the following properties:
+- `rawVersion` - the installed version, or the declared version specification if the package is not installed
+- `isInstalled` - `true` if the package is installed, `false` if the package is only declared
+- `isDirectDependency` - `true` if a project manifest, for example, a `package.json` file, declares the package, `false` if the package is only a dependency of another package
+
+Register each queried package in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.polySymbols.contextPackage"/></include>.
+A query for a package that is not registered logs an error and returns `null`.
+
+```xml
+<extensions defaultExtensionNs="com.intellij">
+  <polySymbols.contextPackage
+      packageManager="my-package-manager"
+      name="my-lib"
+      rescanOnChange="true"/>
+</extensions>
+```
+
+To register a package for a single project, call `PolyContextPackage.register()` with a parent `Disposable`, which must not outlive the project.
+
+A change of a package version restarts the code analysis.
+If the version of a package changes how files are parsed, set `rescanOnChange` to `true`.
+Then, a change of the version, or of the package presence, rescans the project.
+
+In split mode, the frontend receives the versions of the registered packages for each open file from the backend.
+Register a package with `rescanOnChange` in a module that both the frontend and the backend load, because the frontend reads the flag from its own registrations.
+
+### Supporting a Package Manager
+
+To provide package versions and the proximity of package dependencies for [context rules](#context-rules),
+implement [`PolyContextPackageManager`](%gh-ic-master%/platform/polySymbols/shared/src/com/intellij/polySymbols/context/PolyContextPackageManager.kt)
+and register it in <include from="snippets.topic" element-id="ep"><var name="ep" value="com.intellij.polySymbols.packageManager"/></include>.
+
+Create the `id` of the package manager with `PolyContextPackageManagerId.create()`, providing the ID string and a factory of the version type:
+
+```kotlin
+data class MyPackageVersion(
+  override val rawVersion: String,
+  override val isInstalled: Boolean,
+  override val isDirectDependency: Boolean,
+) : PolyContextPackageVersion
+
+val MY_PACKAGE_MANAGER: PolyContextPackageManagerId<MyPackageVersion> =
+  PolyContextPackageManagerId.create("my-package-manager", ::MyPackageVersion)
+
+class MyPackageManager : PolyContextPackageManager<MyPackageVersion> {
+  override val id = MY_PACKAGE_MANAGER
+
+  override fun findPackages(
+    project: Project,
+    dir: VirtualFile,
+    names: Set<String>,
+  ): PolyContextPackageManager.Result<MyPackageVersion> {
+    // find the packages
+  }
+}
+```
+
+The ID string is the key of the package manager in context rules and in the [`.ws-context` file](#ws-context-file).
+The version factory must be available in each process that reads package versions, also on the split-mode frontend,
+because the frontend creates the versions from the `rawVersion`, `isInstalled`, and `isDirectDependency` values.
+Therefore, a version must depend on these three values only, and the version class must implement `equals()` and `hashCode()`.
+
+`findPackages()` finds the requested packages for a directory.
+For each found package, the result contains the proximity of the closest declaration or installation,
+and the version at that proximity, created with `PolyContextPackageManagerId.createVersion()`.
+If finding the version is expensive, create the `FoundPackage` with a version provider function, which is called only when the version is needed.
+The result is cached until one of its `modificationTrackers` changes.
+It is crucial to have as few trackers as possible, because the proximity results are used in every call to the `PolyContext.get()` method.
+
+`PolyContextPackageManager` replaces `PolyContextSourceProximityProvider` with the `PackageManagerDependency` source kind, see [](#polycontextsourceproximityprovider).
+The `PolyContext.PKG_MANAGER_*` constants are deprecated; use the `PolyContextPackageManagerId` constants of the plugins that support the package managers.
 
 ## `.ws-context` File
 <primary-label ref="2024.1"/>
@@ -267,6 +395,17 @@ When choosing between different patterns matching the same file name, the follow
 2. Choose a pattern which has a file name pattern (i.e., doesn't end with `**` or `/`).
 3. Choose a pattern that was defined first.
 
+Since 2027.1, a `<package manager ID>:<package name>` key overrides the version of a [registered package](#querying-package-versions), e.g.:
+
+```json
+{
+  "node-packages:@angular/core": "19.2.0"
+}
+```
+
+The overridden package is installed and is a direct dependency.
+The `none` value hides the package.
+
 ## `PolyContextSourceProximityProvider`
 
 [`PolyContextSourceProximityProvider`](%gh-ic%/platform/polySymbols/src/com/intellij/polySymbols/context/PolyContextSourceProximityProvider.kt) allows providing evaluation logic for the context rules.
@@ -277,6 +416,18 @@ The provider has a single method to be overridden — `calculateProximity()`.
 When `sourceKind` parameter matches the provider requirements, it should calculate the [proximity](#context-proximity) of each source provided by `sourceNames`.
 For instance, when supporting a package manager and the method is called with `sourceKind` being a `PackageManagerDependency` with the appropriate name,
 the provider should calculate the [proximity](#context-proximity) of each dependency provided through `sourceNames` parameter.
+Since 2027.1, the `PackageManagerDependency` source kind is deprecated.
+To support a package manager, implement `PolyContextPackageManager` instead, see [](#supporting-a-package-manager).
 The `Result` object contains also a `modificationTrackers` set field, which is used to track when the cached results should be recalculated.
 It is crucial to have as few trackers as possible and refresh the cache as seldom as possible because the results are used in every call to the `PolyContext.get()` method.
 
+
+## Split Mode
+<primary-label ref="2027.1"/>
+
+In [split mode](split_mode_and_remote_development.md), the backend sends the context of each file opened on the frontend, and sends it again when the context changes.
+On the frontend, `PolyContext.get()` checks the context providers registered on the frontend first, then the context received from the backend, and then the local context discovery.
+Directories and files not opened on the frontend do not receive the context from the backend.
+When the context of a parsed file changes, the frontend reparses the file, because the context can change its lexer and highlighting.
+
+The backend also sends the versions of the [registered packages](#querying-package-versions) for each opened file.

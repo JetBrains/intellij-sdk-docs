@@ -6,7 +6,7 @@ plugins {
 }
 
 dependencies {
-  implementation("org.kohsuke:github-api:1.330")
+  implementation("org.kohsuke:github-api:1.331")
 
   intellijPlatform {
     intellijIdea("2026.1.5.2")
